@@ -111,16 +111,19 @@ fun ProfileScreen(controller: AppController) {
             val unlocked = b.id in p.badges
             Column(
                 Modifier
+                    .fillMaxWidth()
+                    .height(156.dp)
                     .clip(RoundedCornerShape(18.dp))
                     .background(if (unlocked) KQ.Gold.copy(alpha = 0.12f) else KQ.Surface)
                     .border(1.dp, if (unlocked) KQ.Gold.copy(alpha = 0.6f) else KQ.Outline, RoundedCornerShape(18.dp))
                     .padding(10.dp)
                     .alpha(if (unlocked) 1f else 0.45f),
                 horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
             ) {
                 Text(if (unlocked) b.icon else "🔒", style = MaterialTheme.typography.headlineMedium, modifier = if (unlocked) Modifier.scale(badgePulse) else Modifier)
-                Text(b.title, style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold), color = KQ.Text, textAlign = TextAlign.Center, maxLines = 2)
-                Text(b.description, style = MaterialTheme.typography.labelSmall, color = KQ.TextDim, textAlign = TextAlign.Center, maxLines = 3)
+                Text(b.title, style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold), color = KQ.Text, textAlign = TextAlign.Center, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                Text(b.description, style = MaterialTheme.typography.labelSmall, color = KQ.TextDim, textAlign = TextAlign.Center, maxLines = 3, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             }
         }
         item(span = { GridItemSpan(3) }) {

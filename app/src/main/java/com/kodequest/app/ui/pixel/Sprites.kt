@@ -376,4 +376,122 @@ object Sprites {
         ".222222.",
         ".kk..kk.",
     )
+
+    // ----------------------------------------------------------------- quest theme (header, nav icons, logo)
+
+    /** The app logo: a knight's shield with a </> emblem and a sword. Same art as the launcher icon. */
+    val EMBLEM = sprite(
+        ".......ss.......",
+        "......swws......",
+        "......swws......",
+        "......swws......",
+        ".kkkkkkkkkkkkkk.",
+        ".kyyyyyyyyyyyyk.",
+        ".kybbbbbbbbbbyk.",
+        ".kybbybbbbybbyk.",
+        ".kybybbbbbbybyk.",
+        ".kyybbbbbbbbyyk.",
+        ".kybybbbbbbybyk.",
+        ".kybbybbbbybbyk.",
+        "..kyybbbbbbyyk..",
+        "...kyybbbbyyk...",
+        "....kyybbyyk....",
+        ".....kyyyyk.....",
+        "......kkkk......",
+        "....yyyyyyyy....",
+        ".......mm.......",
+        ".......mm.......",
+        "......yyyy......",
+    )
+
+    val KNIGHT = sprite(
+        "....rr....",
+        "...ssss...",
+        "..ssssss..",
+        "..skkkks..",
+        "..ssssss..",
+        ".bb.SSSS.w",
+        "byybSSSS.w",
+        "byybSSSSfw",
+        "bybbSSSS.k",
+        ".bb.SSSS..",
+        "....z..z..",
+        "....z..z..",
+        "...kk.kk..",
+    )
+
+    val ICON_HOME = sprite(
+        ".....kk.....",
+        "....krrk....",
+        "...krrrrk...",
+        "..krrrrrrk..",
+        ".krrrrrrrrk.",
+        "kkkkkkkkkkkk",
+        ".kwwwwwwwwk.",
+        ".kwkkwwhhwk.",
+        ".kwkkwwhhwk.",
+        ".kwwwwwhhwk.",
+        ".kwwwwwhhwk.",
+        ".kkkkkkkkkk.",
+    )
+
+    val ICON_CASTLE = sprite(
+        "kk.kk..kk.kk",
+        "kkkkk..kkkkk",
+        "ksssk..ksssk",
+        "ksksk..ksksk",
+        "ksssskkssssk",
+        "kssssssssssk",
+        "kssssssssssk",
+        "ksssskkssssk",
+        "kssskhhksssk",
+        "kssskhhksssk",
+        "kssskhhksssk",
+        "kkkkkkkkkkkk",
+    )
+
+    val ICON_POTION = sprite(
+        "....kkkk....",
+        "....kBBk....",
+        "....kCCk....",
+        "....kCCk....",
+        "....kCCk....",
+        "...kCCCCk...",
+        "..kCCwCCCk..",
+        ".kggggggggk.",
+        ".kgGggggGgk.",
+        ".kggggGgggk.",
+        "..kggggggk..",
+        "...kkkkkk...",
+    )
+
+    val ICON_CROWN = sprite(
+        "............",
+        "............",
+        ".y...yy...y.",
+        ".yy..yy..yy.",
+        ".yyy.yy.yyy.",
+        ".yyyyyyyyyy.",
+        ".yyryyyyryy.",
+        ".yyyyyyyyyy.",
+        ".hhhhhhhhhh.",
+        "............",
+        "............",
+        "............",
+    )
+
+    val ICON_SCROLL = sprite(
+        ".kkkkkkkkk..",
+        "kFfffffffFk.",
+        ".kfkkkkkfk..",
+        ".kfffffffk..",
+        ".kfkkkkkfk..",
+        ".kfffffffk..",
+        ".kfkkkkffk..",
+        ".kfffffffk..",
+        ".kfffffffkk.",
+        "kFfffffffFk.",
+        ".kkkkkkkkk..",
+        "............",
+    )
 }

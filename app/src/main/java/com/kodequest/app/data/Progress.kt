@@ -66,6 +66,8 @@ data class KingdomState(
     val eventsLost: Int = 0,
     val dragonsSlain: Int = 0,
     val totalCoinsEarned: Int = 0,
+    /** The advisor's welcome tutorial was already shown. */
+    val introSeen: Boolean = false,
 ) {
     fun level(id: String): Int = buildings[id] ?: 0
 

@@ -1,25 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Logo KodeQuest: kurung kurawal neon + kursor terminal -->
+<!-- KodeQuest logo: a pixel-art knight's shield with a code emblem </> and a sword -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <path
-        android:strokeColor="#FF39E58C"
-        android:strokeWidth="6"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round"
-        android:fillColor="#00000000"
-        android:pathData="M44,34 L32,54 L44,74" />
-    <path
-        android:strokeColor="#FF5C9DFF"
-        android:strokeWidth="6"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round"
-        android:fillColor="#00000000"
-        android:pathData="M64,34 L76,54 L64,74" />
-    <path
-        android:fillColor="#FFFFB020"
-        android:pathData="M50,62 h10 v6 h-10 z" />
+    <path android:fillColor="#FF1A1C2C" android:pathData="M32.00,33.57h44.00v3.14h-44.00zM32.00,36.71h3.14v3.14h-3.14zM72.86,36.71h3.14v3.14h-3.14zM32.00,39.86h3.14v3.14h-3.14zM72.86,39.86h3.14v3.14h-3.14zM32.00,43.00h3.14v3.14h-3.14zM72.86,43.00h3.14v3.14h-3.14zM32.00,46.14h3.14v3.14h-3.14zM72.86,46.14h3.14v3.14h-3.14zM32.00,49.29h3.14v3.14h-3.14zM72.86,49.29h3.14v3.14h-3.14zM32.00,52.43h3.14v3.14h-3.14zM72.86,52.43h3.14v3.14h-3.14zM32.00,55.57h3.14v3.14h-3.14zM72.86,55.57h3.14v3.14h-3.14zM35.14,58.71h3.14v3.14h-3.14zM69.71,58.71h3.14v3.14h-3.14zM38.29,61.86h3.14v3.14h-3.14zM66.57,61.86h3.14v3.14h-3.14zM41.43,65.00h3.14v3.14h-3.14zM63.43,65.00h3.14v3.14h-3.14zM44.57,68.14h3.14v3.14h-3.14zM60.29,68.14h3.14v3.14h-3.14zM47.71,71.29h12.57v3.14h-12.57z" />
+    <path android:fillColor="#FFFFCD75" android:pathData="M35.14,36.71h37.71v3.14h-37.71zM35.14,39.86h3.14v3.14h-3.14zM69.71,39.86h3.14v3.14h-3.14zM35.14,43.00h3.14v3.14h-3.14zM44.57,43.00h3.14v3.14h-3.14zM60.29,43.00h3.14v3.14h-3.14zM69.71,43.00h3.14v3.14h-3.14zM35.14,46.14h3.14v3.14h-3.14zM41.43,46.14h3.14v3.14h-3.14zM63.43,46.14h3.14v3.14h-3.14zM69.71,46.14h3.14v3.14h-3.14zM35.14,49.29h6.29v3.14h-6.29zM66.57,49.29h6.29v3.14h-6.29zM35.14,52.43h3.14v3.14h-3.14zM41.43,52.43h3.14v3.14h-3.14zM63.43,52.43h3.14v3.14h-3.14zM69.71,52.43h3.14v3.14h-3.14zM35.14,55.57h3.14v3.14h-3.14zM44.57,55.57h3.14v3.14h-3.14zM60.29,55.57h3.14v3.14h-3.14zM69.71,55.57h3.14v3.14h-3.14zM38.29,58.71h6.29v3.14h-6.29zM63.43,58.71h6.29v3.14h-6.29zM41.43,61.86h6.29v3.14h-6.29zM60.29,61.86h6.29v3.14h-6.29zM44.57,65.00h6.29v3.14h-6.29zM57.14,65.00h6.29v3.14h-6.29zM47.71,68.14h12.57v3.14h-12.57zM41.43,74.43h25.14v3.14h-25.14zM47.71,83.86h12.57v3.14h-12.57z" />
+    <path android:fillColor="#FF3B5DC9" android:pathData="M38.29,39.86h31.43v3.14h-31.43zM38.29,43.00h6.29v3.14h-6.29zM47.71,43.00h12.57v3.14h-12.57zM63.43,43.00h6.29v3.14h-6.29zM38.29,46.14h3.14v3.14h-3.14zM44.57,46.14h18.86v3.14h-18.86zM66.57,46.14h3.14v3.14h-3.14zM41.43,49.29h25.14v3.14h-25.14zM38.29,52.43h3.14v3.14h-3.14zM44.57,52.43h18.86v3.14h-18.86zM66.57,52.43h3.14v3.14h-3.14zM38.29,55.57h6.29v3.14h-6.29zM47.71,55.57h12.57v3.14h-12.57zM63.43,55.57h6.29v3.14h-6.29zM44.57,58.71h18.86v3.14h-18.86zM47.71,61.86h12.57v3.14h-12.57zM50.86,65.00h6.29v3.14h-6.29z" />
+    <path android:fillColor="#FF94B0C2" android:pathData="M50.86,21.00h6.29v3.14h-6.29zM47.71,24.14h3.14v3.14h-3.14zM57.14,24.14h3.14v3.14h-3.14zM47.71,27.29h3.14v3.14h-3.14zM57.14,27.29h3.14v3.14h-3.14zM47.71,30.43h3.14v3.14h-3.14zM57.14,30.43h3.14v3.14h-3.14z" />
+    <path android:fillColor="#FFF4F4F4" android:pathData="M50.86,24.14h6.29v3.14h-6.29zM50.86,27.29h6.29v3.14h-6.29zM50.86,30.43h6.29v3.14h-6.29z" />
+    <path android:fillColor="#FF5A3416" android:pathData="M50.86,77.57h6.29v3.14h-6.29zM50.86,80.71h6.29v3.14h-6.29z" />
 </vector>

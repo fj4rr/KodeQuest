@@ -148,6 +148,8 @@ class AppController(
         return outcome ?: BattleOutcome(false, 0, 0, "")
     }
 
+    fun markIntroSeen() = scope.launch { store.update { it.copy(kingdom = it.kingdom.copy(introSeen = true)) } }
+
     fun renameKingdom(name: String) = scope.launch {
         val clean = name.trim().take(24)
         if (clean.isNotEmpty()) store.update { it.copy(kingdom = it.kingdom.copy(name = clean)) }

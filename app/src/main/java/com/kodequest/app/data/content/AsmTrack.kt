@@ -6,7 +6,7 @@ import com.kodequest.app.data.VisualKind
 
 val AsmTrack = Track(
     id = TrackId.ASM,
-    title = "Assembly & Reverse Engineering",
+    title = "Assembly & RE",
     tagline = "Bicara langsung dengan CPU",
     description = "Belajar x86-64 untuk membaca apa yang benar-benar dijalankan CPU. Skill inti untuk analisis malware, mencari kerentanan di binary tanpa source code, dan menyelesaikan crackme/CTF.",
     icon = "ASM",

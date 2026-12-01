@@ -55,6 +55,7 @@ fun LabsScreen(controller: AppController, onOpen: (VisualKind) -> Unit) {
             Row(
                 Modifier
                     .fillMaxWidth()
+                    .height(96.dp)
                     .clip(RoundedCornerShape(18.dp))
                     .background(KQ.Surface)
                     .border(1.dp, if (opened) KQ.Neon.copy(alpha = 0.3f) else KQ.Outline, RoundedCornerShape(18.dp))
@@ -65,8 +66,8 @@ fun LabsScreen(controller: AppController, onOpen: (VisualKind) -> Unit) {
                 Text(labEmoji(kind), style = MaterialTheme.typography.headlineLarge)
                 Spacer(Modifier.width(14.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(kind.title, style = MaterialTheme.typography.titleMedium, color = KQ.Text)
-                    Text(kind.subtitle, style = MaterialTheme.typography.bodySmall, color = KQ.TextDim)
+                    Text(kind.title, style = MaterialTheme.typography.titleMedium, color = KQ.Text, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                    Text(kind.subtitle, style = MaterialTheme.typography.bodySmall, color = KQ.TextDim, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                 }
                 Text(if (opened) "✓" else "+10", color = if (opened) KQ.Neon else KQ.Gold, style = MaterialTheme.typography.labelLarge.copy(fontFamily = Mono))
             }

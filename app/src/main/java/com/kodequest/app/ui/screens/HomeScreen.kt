@@ -58,7 +58,7 @@ import com.kodequest.app.ui.pixel.Sprites
 import androidx.compose.ui.unit.sp
 import com.kodequest.app.game.Streaks
 import com.kodequest.app.ui.AppController
-import com.kodequest.app.ui.components.BinaryRain
+import com.kodequest.app.ui.components.QuestHeader
 import com.kodequest.app.ui.components.CountUpText
 import com.kodequest.app.ui.components.LevelRing
 import com.kodequest.app.ui.components.SectionLabel
@@ -92,19 +92,23 @@ fun HomeScreen(
             .firstOrNull()
     }
 
+    val appear = remember { List(controller.tracks.size) { MutableTransitionState(false).apply { targetState = true } } }
+
     LazyColumn(contentPadding = PaddingValues(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
         item {
             Box(
                 Modifier
                     .fillMaxWidth()
-                    .background(Brush.verticalGradient(listOf(Color(0xFF0E2A1E), KQ.Bg))),
+                    .background(KQ.Bg),
             ) {
-                BinaryRain(Modifier.matchParentSize())
+                QuestHeader(Modifier.matchParentSize())
                 Column(Modifier.padding(20.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
+                        PixelImage(Sprites.EMBLEM, pixel = 2.5.dp)
+                        Spacer(Modifier.width(10.dp))
                         Column(Modifier.weight(1f)) {
-                            Text("KodeQuest", style = MaterialTheme.typography.headlineMedium.copy(fontFamily = Mono, fontWeight = FontWeight.Black), color = KQ.Neon)
-                            Text(tr("> belajar C · Python · Rust · ASM_", "> learn C · Python · Rust · ASM_"), style = MaterialTheme.typography.bodySmall.copy(fontFamily = Mono), color = KQ.TextDim)
+                            Text("KodeQuest", style = pixelText(26.sp, Pal.c('y')))
+                            Text(tr("⚔ belajar C · Python · Rust · ASM", "⚔ learn C · Python · Rust · ASM"), style = pixelText(11.sp, Pal.c('s')))
                         }
                         Row(
                             Modifier.clip(RoundedCornerShape(50)).background(KQ.Surface.copy(alpha = 0.8f)).padding(horizontal = 12.dp, vertical = 6.dp),
@@ -189,7 +193,8 @@ fun HomeScreen(
 
         item { SectionLabel(tr("Jalur belajar", "Learning tracks"), modifier = Modifier.padding(horizontal = 20.dp)) }
         itemsIndexed(controller.tracks, key = { _, t -> t.id.name }) { index, track ->
-            val state = remember { MutableTransitionState(false).apply { targetState = true } }
+            // State lives outside the lazy item, so scrolling away and back doesn't replay the entrance.
+            val state = appear[index]
             AnimatedVisibility(
                 visibleState = state,
                 enter = fadeIn(tween(400, delayMillis = index * 90)) + slideInVertically(tween(400, delayMillis = index * 90)) { it / 3 },
@@ -217,6 +222,7 @@ fun HomeScreen(
                         Column(
                             Modifier
                                 .width(180.dp)
+                                .height(150.dp)
                                 .clip(RoundedCornerShape(18.dp))
                                 .background(KQ.Surface)
                                 .border(1.dp, KQ.Outline, RoundedCornerShape(18.dp))
@@ -278,6 +284,7 @@ private fun TrackCard(
         Modifier
             .padding(horizontal = 20.dp)
             .fillMaxWidth()
+            .height(108.dp)
             .clip(RoundedCornerShape(20.dp))
             .background(KQ.Surface)
             .border(1.dp, color.copy(alpha = 0.25f), RoundedCornerShape(20.dp))
@@ -290,8 +297,8 @@ private fun TrackCard(
         }
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.titleMedium, color = KQ.Text)
-            Text(tagline, style = MaterialTheme.typography.bodySmall, color = KQ.TextDim)
+            Text(title, style = MaterialTheme.typography.titleMedium, color = KQ.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(tagline, style = MaterialTheme.typography.bodySmall, color = KQ.TextDim, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Spacer(Modifier.height(8.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 XpBar(if (total == 0) 0f else done.toFloat() / total, modifier = Modifier.weight(1f), color = color, height = 6.dp)

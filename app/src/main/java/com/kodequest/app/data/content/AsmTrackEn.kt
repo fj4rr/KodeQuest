@@ -7,7 +7,7 @@ import com.kodequest.app.data.VisualKind
 /** English version of [AsmTrack]. Lesson IDs must match so progress carries over. */
 val AsmTrackEn = Track(
     id = TrackId.ASM,
-    title = "Assembly & Reverse Engineering",
+    title = "Assembly & RE",
     tagline = "Talk straight to the CPU",
     description = "Learn x86-64 so you can read what the CPU actually runs. A core skill for malware analysis, finding bugs in binaries without source code, and beating crackmes/CTFs.",
     icon = "ASM",

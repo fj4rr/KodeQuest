@@ -102,10 +102,12 @@ fun KingdomScreen(controller: AppController, onBattle: () -> Unit) {
 
     var talking by remember { mutableStateOf<Pair<NpcRole, List<DialogLine>>?>(null) }
     // Penasihat menyapa saat pertama kali.
-    LaunchedEffect(k.buildings.isEmpty()) {
-        if (k.buildings.isEmpty() && talking == null) {
+    // The advisor greets you once, the very first time. After that, tap him to hear the tutorial again.
+    LaunchedEffect(k.introSeen) {
+        if (!k.introSeen && k.buildings.isEmpty() && talking == null) {
             delay(600)
             talking = NpcRole.ADVISOR to Dialogs.talk(NpcRole.ADVISOR, p, now)
+            controller.markIntroSeen()
         }
     }
     var coinPopup by remember { mutableIntStateOf(0) }
@@ -349,8 +351,10 @@ fun DialogBox(role: NpcRole, lines: List<DialogLine>, onClose: () -> Unit) {
     LaunchedEffect(role, lines, index) {
         while (shown < line.length) {
             delay(22)
+            // A tap can jump `shown` to the end while we're waiting, so never step past it.
+            if (shown >= line.length) break
             shown++
-            if (shown % 3 == 0 && line[shown - 1] != ' ') audio.play(Sfx.TALK)
+            if (shown % 3 == 0 && line.getOrNull(shown - 1) != ' ') audio.play(Sfx.TALK)
         }
     }
     Column(

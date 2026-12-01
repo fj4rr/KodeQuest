@@ -38,6 +38,13 @@ for lang in id en; do
   for r in $ROUTES; do open_route "$lang" "$r"; done
 done
 
+# Print a few screenshots into the log as base64 so they can be reviewed without downloading artifacts.
+for shot in en-home en-profile en-labs en-kingdom; do
+  echo "SHOT-BEGIN $shot"
+  base64 -w 50000 "smoke/$shot.png"
+  echo "SHOT-END $shot"
+done
+
 # Tap through the bottom tabs once more in English on a fresh start.
 adb shell am force-stop $PKG
 adb shell am start -W -n $PKG/.MainActivity >/dev/null

@@ -56,6 +56,11 @@ import com.kodequest.app.data.I18n
 import com.kodequest.app.data.Lang
 import com.kodequest.app.data.ProgressStore
 import com.kodequest.app.data.tr
+import com.kodequest.app.ui.pixel.Pal
+import com.kodequest.app.ui.pixel.PixelImage
+import com.kodequest.app.ui.pixel.Sprites
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.runtime.key
 import com.kodequest.app.data.TrackId
 import com.kodequest.app.data.VisualKind
@@ -121,11 +126,11 @@ class Navigator(initial: List<String>) {
 }
 
 private val tabs get() = listOf(
-    Triple(Route.Home, tr("Beranda", "Home"), Icons.Filled.Home),
-    Triple(Route.Kingdom, tr("Kerajaan", "Kingdom"), Icons.Filled.Castle),
-    Triple(Route.Labs, "Lab", Icons.Filled.Science),
-    Triple(Route.Profile, tr("Prestasi", "Progress"), Icons.Filled.EmojiEvents),
-    Triple(Route.About, tr("Sumber", "Sources"), Icons.Filled.Info),
+    Triple(Route.Home, tr("Beranda", "Home"), Sprites.ICON_HOME),
+    Triple(Route.Kingdom, tr("Kerajaan", "Kingdom"), Sprites.ICON_CASTLE),
+    Triple(Route.Labs, "Lab", Sprites.ICON_POTION),
+    Triple(Route.Profile, tr("Prestasi", "Progress"), Sprites.ICON_CROWN),
+    Triple(Route.About, tr("Sumber", "Sources"), Sprites.ICON_SCROLL),
 )
 
 /** Audio game yang bisa diakses dari layar mana pun. */
@@ -220,12 +225,12 @@ private fun BottomBar(current: Route, onSelect: (Route) -> Unit) {
             NavigationBarItem(
                 selected = current == route,
                 onClick = { onSelect(route) },
-                icon = { Icon(icon, contentDescription = label) },
+                icon = { PixelImage(icon, Modifier.semantics { contentDescription = label }, pixel = 2.dp) },
                 label = { Text(label) },
                 colors = NavigationBarItemDefaults.colors(
                     selectedIconColor = KQ.Bg,
-                    indicatorColor = KQ.Neon,
-                    selectedTextColor = KQ.Neon,
+                    indicatorColor = Pal.c('n'),
+                    selectedTextColor = Pal.c('y'),
                     unselectedIconColor = KQ.TextDim,
                     unselectedTextColor = KQ.TextDim,
                 ),
