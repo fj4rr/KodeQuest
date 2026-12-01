@@ -112,7 +112,7 @@ fun ProfileScreen(controller: AppController) {
             Column(
                 Modifier
                     .fillMaxWidth()
-                    .height(156.dp)
+                    .height(140.dp)
                     .clip(RoundedCornerShape(18.dp))
                     .background(if (unlocked) KQ.Gold.copy(alpha = 0.12f) else KQ.Surface)
                     .border(1.dp, if (unlocked) KQ.Gold.copy(alpha = 0.6f) else KQ.Outline, RoundedCornerShape(18.dp))

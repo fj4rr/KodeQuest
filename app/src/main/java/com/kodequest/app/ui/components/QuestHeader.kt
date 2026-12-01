@@ -87,8 +87,8 @@ fun QuestHeader(modifier: Modifier = Modifier) {
 
         // Campfire glow by the road
         val fx = 70f; val fy = horizon + 5f
-        val flicker = 0.25f + 0.1f * sin(t * 13f)
-        drawCircle(Pal.c('o'), radius = 9f * px, center = Offset(fx * px, fy * px), alpha = flicker)
+        val flicker = 0.12f + 0.05f * sin(t * 13f)
+        drawCircle(Pal.c('o'), radius = 5f * px, center = Offset(fx * px, (fy - 1f) * px), alpha = flicker)
         drawSpriteAnchored(Sprites.CAMPFIRE, Offset(fx * px, (fy + 1f) * px), px)
 
         // Knight walking across (goes right, then turns back)
