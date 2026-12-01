@@ -149,19 +149,24 @@ fun BinaryRain(modifier: Modifier = Modifier, color: Color = KQ.Neon, columns: I
     val time = remember { mutableLongStateOf(0L) }
     LaunchedEffect(Unit) { while (true) withFrameMillis { time.longValue = it } }
     val style = remember { TextStyle(fontFamily = Mono, fontSize = 12.sp) }
+    // Measure "0"/"1" once and draw the layouts directly. drawText(measurer, text, offset) limits the
+    // text to the space left in the canvas, which goes negative near the bottom edge and crashes.
+    val zero = remember(measurer) { measurer.measure("0", style) }
+    val one = remember(measurer) { measurer.measure("1", style) }
     Canvas(modifier) {
         val t = time.longValue / 1000f
         val colW = size.width / columns
         val rowH = 14.dp.toPx()
-        val rows = (size.height / rowH).toInt() + 2
+        if (size.width <= 0f || size.height <= 0f) return@Canvas
+        val rows = (size.height / rowH).toInt()
         seeds.forEachIndexed { c, (offset, speed) ->
             val head = ((t * speed * 6f + offset * rows) % (rows + 6))
             for (r in 0 until rows) {
                 val dist = head - r
                 if (dist < 0 || dist > 6) continue
                 val alpha = (1f - dist / 6f) * 0.35f
-                val bit = if (((r * 31 + c * 17 + (t * 2).toInt()) % 3) == 0) "1" else "0"
-                drawText(measurer, bit, Offset(c * colW + colW / 3, r * rowH), style.copy(color = color.copy(alpha = alpha)))
+                val bit = if (((r * 31 + c * 17 + (t * 2).toInt()) % 3) == 0) one else zero
+                drawText(bit, color = color, topLeft = Offset(c * colW + colW / 3, r * rowH), alpha = alpha)
             }
         }
     }
