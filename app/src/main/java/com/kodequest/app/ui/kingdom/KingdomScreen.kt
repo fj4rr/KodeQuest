@@ -1,5 +1,6 @@
 package com.kodequest.app.ui.kingdom
 
+import com.kodequest.app.data.tr
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
@@ -138,7 +139,7 @@ fun KingdomScreen(controller: AppController, onBattle: () -> Unit) {
                         }
                     }
                     Text(
-                        "Ketuk warga untuk mengobrol",
+                        tr("Ketuk warga untuk mengobrol", "Tap a villager to chat"),
                         style = pixelText(10.sp, Pal.c('w').copy(alpha = 0.8f)),
                         modifier = Modifier.align(Alignment.BottomStart).padding(6.dp).background(Pal.c('k').copy(alpha = 0.5f)).padding(horizontal = 4.dp),
                     )
@@ -156,7 +157,7 @@ fun KingdomScreen(controller: AppController, onBattle: () -> Unit) {
                             }
                         }
                         Spacer(Modifier.height(10.dp))
-                        PixelButton("⚔ LAWAN! (hadiah ${e.rewardCoins}+ koin)", Modifier.fillMaxWidth(), color = Pal.c('y'), sfx = Sfx.HIT, onClick = onBattle)
+                        PixelButton(tr("⚔ LAWAN! (hadiah ${e.rewardCoins}+ koin)", "⚔ FIGHT! (reward ${e.rewardCoins}+ coins)"), Modifier.fillMaxWidth(), color = Pal.c('y'), sfx = Sfx.HIT, onClick = onBattle)
                     }
                 }
             }
@@ -164,11 +165,11 @@ fun KingdomScreen(controller: AppController, onBattle: () -> Unit) {
                 val pending = KingdomRules.pendingIncome(k, now)
                 Row(Modifier.padding(horizontal = 12.dp, vertical = 8.dp).fillMaxWidth().pixelPanel(), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("PAJAK & PANEN", style = pixelText(11.sp, Pal.c('s')))
-                        Text("+${KingdomRules.incomePerHour(k)} koin/jam · maks 12 jam", style = pixelText(11.sp))
+                        Text(tr("PAJAK & PANEN", "TAXES & HARVEST"), style = pixelText(11.sp, Pal.c('s')))
+                        Text(tr("+${KingdomRules.incomePerHour(k)} koin/jam · maks 12 jam", "+${KingdomRules.incomePerHour(k)} coins/h · max 12h"), style = pixelText(11.sp))
                     }
                     PixelButton(
-                        "KUMPULKAN $pending",
+                        tr("KUMPULKAN", "COLLECT") + " $pending",
                         color = Pal.c('y'),
                         enabled = pending > 0,
                         sfx = null,
@@ -188,7 +189,7 @@ fun KingdomScreen(controller: AppController, onBattle: () -> Unit) {
             }
             item { TierProgress(p) }
             item {
-                Text("🔨 BANGUN & TINGKATKAN", style = pixelText(13.sp, Pal.c('y')), modifier = Modifier.padding(start = 14.dp, top = 12.dp, bottom = 4.dp))
+                Text(tr("🔨 BANGUN & TINGKATKAN", "🔨 BUILD & UPGRADE"), style = pixelText(13.sp, Pal.c('y')), modifier = Modifier.padding(start = 14.dp, top = 12.dp, bottom = 4.dp))
             }
             items(KingdomRules.buildings, key = { it.id }) { b ->
                 BuildingRow(b, p) {
@@ -198,13 +199,20 @@ fun KingdomScreen(controller: AppController, onBattle: () -> Unit) {
             }
             item {
                 Column(Modifier.padding(12.dp).fillMaxWidth().pixelPanel(Pal.c('n'))) {
-                    Text("CARA DAPAT KOIN", style = pixelText(12.sp, Pal.c('y')))
+                    Text(tr("CARA DAPAT KOIN", "HOW TO GET COINS"), style = pixelText(12.sp, Pal.c('y')))
                     Text(
-                        "• Jawaban benar: +${KingdomRules.COIN_PER_CORRECT} (+Akademi)\n" +
-                            "• Lulus pelajaran: +${KingdomRules.COIN_LESSON_PASS}, sempurna +${KingdomRules.COIN_PERFECT}\n" +
-                            "• Buka lab / video / catatan cyber: +${KingdomRules.COIN_SMALL_ACTION}\n" +
-                            "• Pajak & panen otomatis tiap jam\n" +
-                            "• Kalahkan musuh: hadiah besar!",
+                        tr(
+                            "• Jawaban benar: +${KingdomRules.COIN_PER_CORRECT} (+Akademi)\n" +
+                                "• Lulus pelajaran: +${KingdomRules.COIN_LESSON_PASS}, sempurna +${KingdomRules.COIN_PERFECT}\n" +
+                                "• Buka lab / video / catatan cyber: +${KingdomRules.COIN_SMALL_ACTION}\n" +
+                                "• Pajak & panen otomatis tiap jam\n" +
+                                "• Kalahkan musuh: hadiah besar!",
+                            "• Right answer: +${KingdomRules.COIN_PER_CORRECT} (+Academy)\n" +
+                                "• Pass a lesson: +${KingdomRules.COIN_LESSON_PASS}, perfect +${KingdomRules.COIN_PERFECT}\n" +
+                                "• Open a lab / video / cyber note: +${KingdomRules.COIN_SMALL_ACTION}\n" +
+                                "• Taxes & harvest roll in every hour\n" +
+                                "• Beat enemies: big rewards!",
+                        ),
                         style = pixelText(11.sp),
                     )
                 }
@@ -225,10 +233,10 @@ fun KingdomScreen(controller: AppController, onBattle: () -> Unit) {
         var name by remember { mutableStateOf(k.name) }
         AlertDialog(
             onDismissRequest = { renaming = false },
-            title = { Text("Nama wilayahmu") },
+            title = { Text(tr("Nama wilayahmu", "Name your land")) },
             text = { OutlinedTextField(name, { name = it.take(24) }, singleLine = true) },
-            confirmButton = { TextButton(onClick = { controller.renameKingdom(name); renaming = false }) { Text("Simpan") } },
-            dismissButton = { TextButton(onClick = { renaming = false }) { Text("Batal") } },
+            confirmButton = { TextButton(onClick = { controller.renameKingdom(name); renaming = false }) { Text(tr("Simpan", "Save")) } },
+            dismissButton = { TextButton(onClick = { renaming = false }) { Text(tr("Batal", "Cancel")) } },
         )
     }
 }
@@ -278,7 +286,7 @@ private fun TierProgress(p: Progress) {
             val end = Levels.xpForLevel(next.minLevel)
             val frac = ((p.xp - start).toFloat() / (end - start)).coerceIn(0f, 1f)
             PixelBar(frac, Pal.c('g'))
-            Text("Menuju ${next.emoji} ${next.name} di Level ${next.minLevel} · kumpulkan XP dari pelajaran!", style = pixelText(10.sp, Pal.c('C')))
+            Text(tr("Menuju ${next.emoji} ${next.name} di Level ${next.minLevel} · kumpulkan XP dari pelajaran!", "Next: ${next.emoji} ${next.name} at Level ${next.minLevel} · earn XP from lessons!"), style = pixelText(10.sp, Pal.c('C')))
         }
     }
 }
@@ -311,17 +319,17 @@ private fun BuildingRow(b: BuildingType, p: Progress, onUpgrade: () -> Unit) {
             Text("${b.name.uppercase()}  LV $lvl/${KingdomRules.maxLevelAt(b, tier)}", style = pixelText(12.sp, Pal.c('y')))
             Text(b.effect, style = pixelText(10.sp, Pal.c('w')))
             when (check) {
-                is UpgradeCheck.Locked -> Text("🔒 Terbuka di tahap ${check.tier.name}", style = pixelText(10.sp, Pal.c('o')))
-                UpgradeCheck.MaxedForTier -> Text("Naikkan tahap wilayah untuk level lebih tinggi", style = pixelText(10.sp, Pal.c('C')))
+                is UpgradeCheck.Locked -> Text(tr("🔒 Terbuka di tahap ${check.tier.name}", "🔒 Unlocks at ${check.tier.name}"), style = pixelText(10.sp, Pal.c('o')))
+                UpgradeCheck.MaxedForTier -> Text(tr("Naikkan tahap wilayah untuk level lebih tinggi", "Grow your land to unlock higher levels"), style = pixelText(10.sp, Pal.c('C')))
                 else -> Unit
             }
         }
         Spacer(Modifier.width(8.dp))
         when (check) {
-            UpgradeCheck.Maxed -> Text("MAKS", style = pixelText(12.sp, Pal.c('g')))
+            UpgradeCheck.Maxed -> Text(tr("MAKS", "MAX"), style = pixelText(12.sp, Pal.c('g')))
             is UpgradeCheck.Locked, UpgradeCheck.MaxedForTier -> Unit
             else -> PixelButton(
-                "🪙${KingdomRules.upgradeCost(b, lvl)}\n${if (lvl == 0) "BANGUN" else "UPGRADE"}",
+                "🪙${KingdomRules.upgradeCost(b, lvl)}\n${if (lvl == 0) tr("BANGUN", "BUILD") else "UPGRADE"}",
                 color = if (check == UpgradeCheck.Ok) Pal.c('g') else Pal.c('s'),
                 enabled = check == UpgradeCheck.Ok,
                 sfx = null,
@@ -370,7 +378,7 @@ fun DialogBox(role: NpcRole, lines: List<DialogLine>, onClose: () -> Unit) {
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
             Text(
-                if (shown < line.length) "..." else if (index < lines.lastIndex) "▶ LANJUT (${index + 1}/${lines.size})" else "✕ TUTUP",
+                if (shown < line.length) "..." else if (index < lines.lastIndex) tr("▶ LANJUT", "▶ NEXT") + " (${index + 1}/${lines.size})" else tr("✕ TUTUP", "✕ CLOSE"),
                 style = pixelText(11.sp, Pal.c('y')),
             )
         }

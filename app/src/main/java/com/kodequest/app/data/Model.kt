@@ -4,13 +4,16 @@ package com.kodequest.app.data
 enum class TrackId { C, PYTHON, RUST, ASM }
 
 /** Jenis visualisasi interaktif yang bisa disisipkan di materi atau dibuka di Lab. */
-enum class VisualKind(val title: String, val subtitle: String) {
-    POINTER("Visualisasi Pointer C", "Lihat memori, alamat, dan panah pointer bergerak"),
-    PY_REFERENCES("Referensi Objek Python", "Nama, objek, dan aliasing list"),
-    RUST_OWNERSHIP("Ownership & Borrowing Rust", "Move, borrow, dan drop di stack vs heap"),
-    X86_CPU("Simulator CPU x86-64", "Jalankan instruksi assembly langkah demi langkah"),
-    BINARY("Bit, Byte & Hex", "Balik bit dan lihat desimal, hex, ASCII, two's complement"),
-    STACK_OVERFLOW("Buffer Overflow & Canary", "Lihat bagaimana input berlebih menimpa return address"),
+enum class VisualKind(private val titleId: String, private val subtitleId: String, private val titleEn: String, private val subtitleEn: String) {
+    POINTER("Visualisasi Pointer C", "Lihat memori, alamat, dan panah pointer bergerak", "C Pointer Visualizer", "See memory, addresses, and pointer arrows move"),
+    PY_REFERENCES("Referensi Objek Python", "Nama, objek, dan aliasing list", "Python Object References", "Names, objects, and list aliasing"),
+    RUST_OWNERSHIP("Ownership & Borrowing Rust", "Move, borrow, dan drop di stack vs heap", "Rust Ownership & Borrowing", "Move, borrow, and drop on stack vs heap"),
+    X86_CPU("Simulator CPU x86-64", "Jalankan instruksi assembly langkah demi langkah", "x86-64 CPU Simulator", "Run assembly instructions step by step"),
+    BINARY("Bit, Byte & Hex", "Balik bit dan lihat desimal, hex, ASCII, two's complement", "Bits, Bytes & Hex", "Flip bits and see decimal, hex, ASCII, two's complement"),
+    STACK_OVERFLOW("Buffer Overflow & Canary", "Lihat bagaimana input berlebih menimpa return address", "Buffer Overflow & Canary", "Watch oversized input overwrite the return address");
+
+    val title: String get() = tr(titleId, titleEn)
+    val subtitle: String get() = tr(subtitleId, subtitleEn)
 }
 
 data class SourceRef(val title: String, val url: String, val license: String)

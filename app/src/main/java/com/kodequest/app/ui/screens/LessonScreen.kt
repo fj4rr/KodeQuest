@@ -1,5 +1,6 @@
 package com.kodequest.app.ui.screens
 
+import com.kodequest.app.data.tr
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -86,7 +87,7 @@ fun LessonScreen(
     val p by controller.progress.collectAsState()
     val color = trackColor(track.id)
     val tabs = buildList {
-        add("📖 Materi")
+        add(tr("📖 Materi", "📖 Read"))
         if (lesson.videos.isNotEmpty()) add("🎬 Video")
         if (lesson.cyber != null) add("🛡️ Cyber")
     }
@@ -95,7 +96,7 @@ fun LessonScreen(
     Column(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxWidth().background(trackGradient(track.id)).padding(start = 4.dp, end = 16.dp, top = 4.dp, bottom = 14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Kembali", tint = Color.White) }
+                IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, tr("Kembali", "Back"), tint = Color.White) }
                 Text(track.title, style = MaterialTheme.typography.labelLarge, color = Color.White.copy(alpha = 0.85f))
                 Spacer(Modifier.weight(1f))
                 p.completed[lessonId]?.let { stars ->
@@ -104,7 +105,7 @@ fun LessonScreen(
             }
             Column(Modifier.padding(start = 12.dp)) {
                 Text(lesson.title, style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Black), color = Color.White)
-                Text("${lesson.summary} · ${lesson.minutes} menit", style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.85f))
+                Text("${lesson.summary} · ${lesson.minutes} " + tr("menit", "min"), style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.85f))
             }
         }
         if (tabs.size > 1) {
@@ -124,8 +125,8 @@ fun LessonScreen(
         Box(Modifier.weight(1f)) {
             AnimatedContent(targetState = tabs[tab], transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "tab") { name ->
                 when {
-                    name.contains("Materi") -> ReadingTab(lesson, onOpenLab, controller)
-                    name.contains("Video") -> VideoTab(lesson.videos, controller)
+                    name.startsWith("📖") -> ReadingTab(lesson, onOpenLab, controller)
+                    name.startsWith("🎬") -> VideoTab(lesson.videos, controller)
                     else -> CyberTab(lesson.cyber!!, lesson.id, controller)
                 }
             }
@@ -139,7 +140,7 @@ fun LessonScreen(
             ) {
                 val q = lesson.challenges.count { !it.isPractice }
                 val pr = lesson.challenges.size - q
-                Text("Mulai Tantangan · $q kuis + $pr praktik", fontWeight = FontWeight.Bold)
+                Text(tr("Mulai Tantangan · $q kuis + $pr praktik", "Start Challenge · $q quiz + $pr practice"), fontWeight = FontWeight.Bold)
             }
         }
     }
@@ -169,8 +170,8 @@ fun BlockView(block: Block, onOpenLab: (VisualKind) -> Unit, controller: AppCont
         }
         is Block.Callout -> {
             val (emoji, label, c) = when (block.kind) {
-                CalloutKind.TIP -> Triple("💡", "Tips", KQ.Neon)
-                CalloutKind.WARNING -> Triple("⚠️", "Awas", KQ.Danger)
+                CalloutKind.TIP -> Triple("💡", tr("Tips", "Tip"), KQ.Neon)
+                CalloutKind.WARNING -> Triple("⚠️", tr("Awas", "Careful"), KQ.Danger)
                 CalloutKind.INFO -> Triple("🧠", "Info", KQ.Cyan)
                 CalloutKind.FUN -> Triple("🎉", "Fun fact", KQ.Purple)
             }
@@ -200,7 +201,7 @@ fun BlockView(block: Block, onOpenLab: (VisualKind) -> Unit, controller: AppCont
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("${labEmoji(block.kind)}  ${block.kind.title}", style = MaterialTheme.typography.titleSmall, color = KQ.Text, modifier = Modifier.weight(1f))
-                TextButton(onClick = { onOpenLab(block.kind) }) { Text("Layar penuh") }
+                TextButton(onClick = { onOpenLab(block.kind) }) { Text(tr("Layar penuh", "Fullscreen")) }
             }
             VisualHost(block.kind, compact = true, controller = controller)
         }
@@ -219,10 +220,10 @@ private fun SourcesFooter(sources: List<SourceRef>) {
             .background(KQ.Surface)
             .padding(14.dp),
     ) {
-        SectionLabel("Sumber & lisensi")
+        SectionLabel(tr("Sumber & lisensi", "Sources & licenses"))
         Spacer(Modifier.height(6.dp))
         Text(
-            "Materi ini adalah adaptasi berbahasa Indonesia dari sumber terbuka berikut:",
+            tr("Materi ini adalah adaptasi berbahasa Indonesia dari sumber terbuka berikut:", "This lesson is adapted from the following open sources:"),
             style = MaterialTheme.typography.bodySmall,
             color = KQ.TextDim,
         )
@@ -275,14 +276,14 @@ private fun VideoTab(videos: List<Video>, controller: AppController) {
                         Text(v.channel, style = MaterialTheme.typography.bodySmall, color = KQ.TextDim)
                     }
                     IconButton(onClick = { runCatching { uri.openUri("https://www.youtube.com/watch?v=${v.youtubeId}") } }) {
-                        Icon(Icons.AutoMirrored.Filled.OpenInNew, "Buka di YouTube", tint = KQ.TextDim)
+                        Icon(Icons.AutoMirrored.Filled.OpenInNew, tr("Buka di YouTube", "Open in YouTube"), tint = KQ.TextDim)
                     }
                 }
             }
         }
         item {
             Text(
-                "Video disematkan dari YouTube dan tetap milik kreatornya. Jika pemutar tidak berjalan, ketuk ikon ↗ untuk membuka di aplikasi YouTube.",
+                tr("Video disematkan dari YouTube dan tetap milik kreatornya. Jika pemutar tidak berjalan, ketuk ikon ↗ untuk membuka di aplikasi YouTube.", "Videos are embedded from YouTube and belong to their creators. If the player doesn't work, tap ↗ to open it in the YouTube app."),
                 style = MaterialTheme.typography.bodySmall,
                 color = KQ.TextDim,
             )
@@ -298,7 +299,7 @@ private fun CyberTab(note: CyberNote, lessonId: String, controller: AppControlle
     LazyColumn(contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
             Text(
-                "Bonus: bagaimana materi ini dipakai di dunia keamanan siber.",
+                tr("Bonus: bagaimana materi ini dipakai di dunia keamanan siber.", "Bonus: how this stuff gets used in cybersecurity."),
                 style = MaterialTheme.typography.bodyMedium,
                 color = KQ.TextDim,
             )
@@ -326,7 +327,7 @@ private fun CyberTab(note: CyberNote, lessonId: String, controller: AppControlle
         }
         item {
             Text(
-                if (red) "Ofensif: memahami cara penyerang berpikir untuk menguji sistem secara legal." else "Defensif: mendeteksi, mencegah, dan merespons serangan.",
+                if (red) tr("Ofensif: memahami cara penyerang berpikir untuk menguji sistem secara legal.", "Offense: think like an attacker to test systems legally.") else tr("Defensif: mendeteksi, mencegah, dan merespons serangan.", "Defense: detect, prevent, and respond to attacks."),
                 style = MaterialTheme.typography.labelLarge,
                 color = accent,
             )
@@ -352,7 +353,7 @@ private fun CyberTab(note: CyberNote, lessonId: String, controller: AppControlle
         if (red) {
             item {
                 Text(
-                    "⚖️ Etika: praktikkan teknik ofensif hanya pada sistem milikmu, lab/CTF resmi, atau dengan izin tertulis. Akses tanpa izin melanggar hukum (di Indonesia diatur UU ITE).",
+                    tr("⚖️ Etika: praktikkan teknik ofensif hanya pada sistem milikmu, lab/CTF resmi, atau dengan izin tertulis. Akses tanpa izin melanggar hukum (di Indonesia diatur UU ITE).", "⚖️ Ethics: only practice offensive techniques on your own systems, legit labs/CTFs, or with written permission. Unauthorized access is illegal pretty much everywhere."),
                     style = MaterialTheme.typography.bodySmall,
                     color = KQ.Gold,
                     modifier = Modifier.clip(RoundedCornerShape(12.dp)).background(KQ.Gold.copy(alpha = 0.08f)).padding(12.dp),

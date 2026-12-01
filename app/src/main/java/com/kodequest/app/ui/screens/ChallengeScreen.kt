@@ -1,5 +1,6 @@
 package com.kodequest.app.ui.screens
 
+import com.kodequest.app.data.tr
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Spring
@@ -113,7 +114,7 @@ internal fun isReady(c: Challenge, d: Draft): Boolean = when (c) {
 
 internal fun correctAnswerText(c: Challenge): String = when (c) {
     is Challenge.MultipleChoice -> c.options[c.correct]
-    is Challenge.TrueFalse -> if (c.answer) "Benar" else "Salah"
+    is Challenge.TrueFalse -> if (c.answer) tr("Benar", "True") else tr("Salah", "False")
     is Challenge.FillBlank -> c.options[c.correct]
     is Challenge.TypeAnswer -> c.accepted.first()
     is Challenge.Arrange -> c.lines.joinToString("\n")
@@ -156,7 +157,7 @@ fun ChallengeScreen(controller: AppController, lessonId: String, onExit: () -> U
     Column(Modifier.fillMaxSize()) {
         // Header: tutup, progres, combo
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onExit) { Icon(Icons.Filled.Close, "Keluar", tint = KQ.TextDim) }
+            IconButton(onClick = onExit) { Icon(Icons.Filled.Close, tr("Keluar", "Exit"), tint = KQ.TextDim) }
             XpBar((index + if (checked) 1 else 0).toFloat() / items.size, Modifier.weight(1f), color = color, height = 14.dp)
             Spacer(Modifier.width(12.dp))
             val comboScale by animateFloatAsState(if (combo >= 2) 1.15f else 1f, spring(dampingRatio = Spring.DampingRatioMediumBouncy), label = "combo")
@@ -185,11 +186,11 @@ fun ChallengeScreen(controller: AppController, lessonId: String, onExit: () -> U
             ) {
                 SectionLabel(
                     when (c) {
-                        is Challenge.TypeAnswer -> "Praktik · tebak output"
-                        is Challenge.FillBlank -> "Praktik · lengkapi kode"
-                        is Challenge.Arrange -> "Praktik · susun kode"
-                        is Challenge.TrueFalse -> "Kuis · benar atau salah"
-                        is Challenge.MultipleChoice -> if (c.isPractice) "Praktik · baca kode" else "Kuis · pilihan ganda"
+                        is Challenge.TypeAnswer -> tr("Praktik · tebak output", "Practice · guess the output")
+                        is Challenge.FillBlank -> tr("Praktik · lengkapi kode", "Practice · fill in the code")
+                        is Challenge.Arrange -> tr("Praktik · susun kode", "Practice · arrange the code")
+                        is Challenge.TrueFalse -> tr("Kuis · benar atau salah", "Quiz · true or false")
+                        is Challenge.MultipleChoice -> if (c.isPractice) tr("Praktik · baca kode", "Practice · read the code") else tr("Kuis · pilihan ganda", "Quiz · multiple choice")
                     },
                     color = color,
                 )
@@ -209,12 +210,12 @@ fun ChallengeScreen(controller: AppController, lessonId: String, onExit: () -> U
             AnimatedVisibility(checked, enter = slideInVertically { it } + fadeIn(), exit = slideOutVertically { it } + fadeOut()) {
                 Column(Modifier.padding(bottom = 12.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(if (lastCorrect) "✅ Mantap!" else "❌ Belum tepat", style = MaterialTheme.typography.titleLarge, color = feedbackColor)
+                        Text(if (lastCorrect) tr("✅ Mantap!", "✅ Nice!") else tr("❌ Belum tepat", "❌ Not quite"), style = MaterialTheme.typography.titleLarge, color = feedbackColor)
                         Spacer(Modifier.weight(1f))
                         if (lastCorrect) Text("+$lastGain XP", style = MaterialTheme.typography.titleMedium.copy(fontFamily = Mono), color = KQ.Gold)
                     }
                     if (!lastCorrect) {
-                        Text("Jawaban benar:", style = MaterialTheme.typography.labelMedium, color = KQ.TextDim, modifier = Modifier.padding(top = 6.dp))
+                        Text(tr("Jawaban benar:", "Correct answer:"), style = MaterialTheme.typography.labelMedium, color = KQ.TextDim, modifier = Modifier.padding(top = 6.dp))
                         Text(correctAnswerText(current), style = CodeStyle.copy(color = KQ.Neon))
                     }
                     RichText(current.explanation, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 6.dp))
@@ -259,9 +260,9 @@ fun ChallengeScreen(controller: AppController, lessonId: String, onExit: () -> U
             ) {
                 Text(
                     when {
-                        !checked -> "Periksa"
-                        index < items.lastIndex -> "Lanjut"
-                        else -> "Lihat hasil"
+                        !checked -> tr("Periksa", "Check")
+                        index < items.lastIndex -> tr("Lanjut", "Next")
+                        else -> tr("Lihat hasil", "See results")
                     },
                     fontWeight = FontWeight.Bold,
                 )
@@ -280,18 +281,18 @@ internal fun ChallengeInput(c: Challenge, draft: Draft, enabled: Boolean, color:
             c.options.forEachIndexed { i, opt -> OptionCard(opt, draft.choice == i, enabled, color) { onChange(draft.copy(choice = i)) } }
         }
         is Challenge.TrueFalse -> Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            listOf("✔ Benar", "✘ Salah").forEachIndexed { i, label ->
+            listOf(tr("✔ Benar", "✔ True"), tr("✘ Salah", "✘ False")).forEachIndexed { i, label ->
                 Box(Modifier.weight(1f)) { OptionCard(label, draft.choice == i, enabled, color, center = true) { onChange(draft.copy(choice = i)) } }
             }
         }
         is Challenge.TypeAnswer -> {
-            CodeBlock(c.code, if (c.code.startsWith("desimal") || c.code.startsWith("cmp (")) "text" else lang)
+            CodeBlock(c.code, if (c.code.startsWith("desimal") || c.code.startsWith("decimal") || c.code.startsWith("cmp (")) "text" else lang)
             OutlinedTextField(
                 value = draft.text,
                 onValueChange = { onChange(draft.copy(text = it)) },
                 enabled = enabled,
                 singleLine = true,
-                label = { Text("Output / jawaban") },
+                label = { Text(tr("Output / jawaban", "Output / answer")) },
                 textStyle = CodeStyle,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done, autoCorrectEnabled = false),
                 keyboardActions = KeyboardActions(),
@@ -312,7 +313,7 @@ internal fun ChallengeInput(c: Challenge, draft: Draft, enabled: Boolean, color:
                 if (s == c.lines) s = c.lines.reversed()
                 s
             }
-            Text("Ketuk baris sesuai urutan. Ketuk lagi untuk mengembalikan.", style = MaterialTheme.typography.bodySmall, color = KQ.TextDim)
+            Text(tr("Ketuk baris sesuai urutan. Ketuk lagi untuk mengembalikan.", "Tap the lines in order. Tap again to put one back."), style = MaterialTheme.typography.bodySmall, color = KQ.TextDim)
             Column(
                 Modifier
                     .fillMaxWidth()
@@ -327,7 +328,7 @@ internal fun ChallengeInput(c: Challenge, draft: Draft, enabled: Boolean, color:
                     CodeLine("${n + 1}", line, enabled) { onChange(draft.copy(arranged = draft.arranged - line)) }
                 }
             }
-            SectionLabel("Potongan kode")
+            SectionLabel(tr("Potongan kode", "Code pieces"))
             shuffled.filter { it !in draft.arranged }.forEach { line ->
                 CodeLine("+", line, enabled) { onChange(draft.copy(arranged = draft.arranged + line)) }
             }
@@ -403,7 +404,7 @@ private fun ResultView(r: SessionResult, color: Color, onRetry: () -> Unit, onEx
         ) {
             Spacer(Modifier.height(24.dp))
             Text(
-                if (r.passed) (if (r.correct == r.total) "SEMPURNA!" else "MISI SELESAI!") else "HAMPIR!",
+                if (r.passed) (if (r.correct == r.total) tr("SEMPURNA!", "PERFECT!") else tr("MISI SELESAI!", "QUEST COMPLETE!")) else tr("HAMPIR!", "SO CLOSE!"),
                 style = MaterialTheme.typography.headlineLarge.copy(fontFamily = Mono),
                 color = if (r.passed) KQ.Neon else KQ.Flame,
                 modifier = Modifier.scale(pulse),
@@ -419,13 +420,13 @@ private fun ResultView(r: SessionResult, color: Color, onRetry: () -> Unit, onEx
             }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 StatTile("XP", Modifier.weight(1f)) { CountUpText(r.earnedXp, MaterialTheme.typography.headlineSmall.copy(fontFamily = Mono), KQ.Gold, prefix = "+", durationMs = 1400) }
-                StatTile("Koin", Modifier.weight(1f)) { CountUpText(r.coinsEarned, MaterialTheme.typography.headlineSmall.copy(fontFamily = Mono), KQ.Gold, prefix = "🪙", durationMs = 1400) }
-                StatTile("Akurasi", Modifier.weight(1f)) {
+                StatTile(tr("Koin", "Coins"), Modifier.weight(1f)) { CountUpText(r.coinsEarned, MaterialTheme.typography.headlineSmall.copy(fontFamily = Mono), KQ.Gold, prefix = "🪙", durationMs = 1400) }
+                StatTile(tr("Akurasi", "Accuracy"), Modifier.weight(1f)) {
                     CountUpText(if (r.total == 0) 0 else r.correct * 100 / r.total, MaterialTheme.typography.headlineSmall.copy(fontFamily = Mono), KQ.Neon, suffix = "%", durationMs = 1400)
                 }
             }
             if (!r.passed) {
-                Text("Butuh minimal ${(XpRules.PASS_RATIO * 100).toInt()}% benar untuk membuka pelajaran berikutnya. Baca ulang materinya lalu coba lagi!", textAlign = TextAlign.Center, color = KQ.TextDim)
+                Text(tr("Butuh minimal ${(XpRules.PASS_RATIO * 100).toInt()}% benar untuk membuka pelajaran berikutnya. Baca ulang materinya lalu coba lagi!", "You need at least ${(XpRules.PASS_RATIO * 100).toInt()}% right to unlock the next lesson. Reread the lesson and try again!"), textAlign = TextAlign.Center, color = KQ.TextDim)
             }
             if (r.levelAfter > r.levelBefore) {
                 AnimatedVisibility(true, enter = scaleIn(spring(dampingRatio = 0.4f)) + fadeIn(tween(400))) {
@@ -446,7 +447,7 @@ private fun ResultView(r: SessionResult, color: Color, onRetry: () -> Unit, onEx
                     Text(b.icon, style = MaterialTheme.typography.headlineMedium)
                     Spacer(Modifier.width(12.dp))
                     Column {
-                        Text("Badge baru: ${b.title}", style = MaterialTheme.typography.titleSmall, color = KQ.Gold)
+                        Text(tr("Badge baru: ", "New badge: ") + b.title, style = MaterialTheme.typography.titleSmall, color = KQ.Gold)
                         Text(b.description, style = MaterialTheme.typography.bodySmall, color = KQ.TextDim)
                     }
                 }
@@ -454,11 +455,11 @@ private fun ResultView(r: SessionResult, color: Color, onRetry: () -> Unit, onEx
             Spacer(Modifier.height(8.dp))
             if (onNext != null) {
                 Button(onClick = onNext, modifier = Modifier.fillMaxWidth().height(54.dp), shape = RoundedCornerShape(16.dp), colors = ButtonDefaults.buttonColors(containerColor = color, contentColor = Color.Black)) {
-                    Text("Pelajaran berikutnya →", fontWeight = FontWeight.Bold)
+                    Text(tr("Pelajaran berikutnya →", "Next lesson →"), fontWeight = FontWeight.Bold)
                 }
             }
-            OutlinedButton(onClick = onRetry, modifier = Modifier.fillMaxWidth().height(50.dp), shape = RoundedCornerShape(16.dp)) { Text("Ulangi tantangan") }
-            OutlinedButton(onClick = onExit, modifier = Modifier.fillMaxWidth().height(50.dp), shape = RoundedCornerShape(16.dp)) { Text("Kembali ke materi") }
+            OutlinedButton(onClick = onRetry, modifier = Modifier.fillMaxWidth().height(50.dp), shape = RoundedCornerShape(16.dp)) { Text(tr("Ulangi tantangan", "Retry challenge")) }
+            OutlinedButton(onClick = onExit, modifier = Modifier.fillMaxWidth().height(50.dp), shape = RoundedCornerShape(16.dp)) { Text(tr("Kembali ke materi", "Back to lesson")) }
         }
         Confetti(trigger = if (r.passed) r else null)
     }

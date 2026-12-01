@@ -26,7 +26,7 @@ object Sources {
     val MODERN_C = SourceRef(
         "Modern C — Jens Gustedt",
         "https://gustedt.gitlabpages.inria.fr/modern-c/",
-        "CC BY-NC-ND (dibaca langsung, tidak diadaptasi)",
+        "CC BY-NC-ND (read directly, not adapted)",
     )
     val CPPREF_C = SourceRef(
         "cppreference.com — C reference",
@@ -44,7 +44,7 @@ object Sources {
         "MIT / Apache-2.0",
     )
     val RUSTLINGS = SourceRef(
-        "Rustlings (latihan interaktif)",
+        "Rustlings (interactive exercises)",
         "https://github.com/rust-lang/rustlings",
         "MIT",
     )
@@ -61,7 +61,7 @@ object Sources {
     val PC_ASM = SourceRef(
         "PC Assembly Language — Paul A. Carter",
         "https://pacman128.github.io/pcasm/",
-        "Bebas didistribusikan untuk pendidikan (lihat situs)",
+        "Free to distribute for education (see site)",
     )
     val OWASP = SourceRef(
         "OWASP Foundation (Top 10, Cheat Sheet Series)",
@@ -71,12 +71,12 @@ object Sources {
     val MITRE_ATTACK = SourceRef(
         "MITRE ATT&CK®",
         "https://attack.mitre.org/",
-        "Lisensi ATT&CK (bebas dipakai dengan atribusi)",
+        "ATT&CK license (free to use with attribution)",
     )
     val CWE = SourceRef(
         "MITRE CWE — Common Weakness Enumeration",
         "https://cwe.mitre.org/",
-        "Terms of Use CWE (bebas dipakai dengan atribusi)",
+        "CWE Terms of Use (free to use with attribution)",
     )
     val GHIDRA = SourceRef(
         "Ghidra (NSA, open source)",

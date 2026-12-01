@@ -51,7 +51,7 @@ Yeah so I merged a ruler sim into it. All pixel art.
 - **Medieval chiptune audio:** kingdom music (D Dorian, lute-ish + bagpipe drone vibes), battle music, and 12 sound effects. All synthesized in code (`audio/Chiptune.kt`) through AudioTrack, zero audio files, so zero license headaches. You can mute it from the HUD.
 - **Original pixel art** (`ui/pixel/Sprites.kt`), literally drawn as text and stuck to one palette (Sweetie 16) so it all looks consistent. Easy to swap for a CC0 pack (like Kenney Tiny Town) if you want.
 
-> Heads up: the in-app text is in Indonesian for now.
+> 🌐 The app speaks **English and Indonesian**. It follows your phone's language on first launch, and you can switch any time in the Progress tab. Your progress carries over.
 
 ## How the code is laid out
 

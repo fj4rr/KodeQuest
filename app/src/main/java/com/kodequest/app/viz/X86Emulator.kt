@@ -1,5 +1,8 @@
 package com.kodequest.app.viz
 
+import com.kodequest.app.data.I18n
+import com.kodequest.app.data.tr
+
 /**
  * Emulator x86-64 mini (sintaks Intel) untuk tujuan edukasi.
  * Mendukung subset instruksi yang paling sering muncul saat reverse engineering:
@@ -28,7 +31,7 @@ object X86 {
 
     data class Program(val instrs: List<Instr>, val labels: Map<String, Int>)
 
-    class ParseError(val line: Int, message: String) : Exception("Baris ${line + 1}: $message")
+    class ParseError(val line: Int, message: String) : Exception(tr("Baris", "Line") + " ${line + 1}: $message")
 
     data class Flags(val zf: Boolean = false, val sf: Boolean = false, val cf: Boolean = false, val of: Boolean = false)
 
@@ -40,7 +43,7 @@ object X86 {
         val halted: Boolean = false,
         val steps: Int = 0,
         val changed: Set<String> = emptySet(),
-        val message: String = "Siap. Tekan Step untuk menjalankan satu instruksi.",
+        val message: String = tr("Siap. Tekan Step untuk menjalankan satu instruksi.", "Ready. Hit Step to run one instruction."),
         val error: String? = null,
     ) {
         fun reg(name: String): Long = regs[name] ?: 0L
@@ -64,7 +67,7 @@ object X86 {
             while (true) {
                 val m = Regex("^([A-Za-z_.][\\w.]*):").find(line) ?: break
                 val name = m.groupValues[1]
-                if (name in labels) throw ParseError(lineNo, "label '$name' didefinisikan dua kali")
+                if (name in labels) throw ParseError(lineNo, tr("label '$name' didefinisikan dua kali", "label '$name' is defined twice"))
                 labels[name] = instrs.size
                 line = line.substring(m.range.last + 1).trim()
             }
@@ -77,14 +80,14 @@ object X86 {
                 in oneOps -> 1
                 in jumps -> 1
                 in zeroOps -> 0
-                else -> throw ParseError(lineNo, "instruksi '$op' belum didukung")
+                else -> throw ParseError(lineNo, tr("instruksi '$op' belum didukung", "instruction '$op' isn't supported yet"))
             }
-            if (args.size != expected) throw ParseError(lineNo, "'$op' butuh $expected operand, ditemukan ${args.size}")
+            if (args.size != expected) throw ParseError(lineNo, tr("'$op' butuh $expected operand, ditemukan ${args.size}", "'$op' needs $expected operand(s), found ${args.size}"))
             instrs += Instr(op, args, lineNo, line)
         }
         instrs.forEach { ins ->
             ins.args.filterIsInstance<Operand.Label>().forEach {
-                if (it.name !in labels) throw ParseError(ins.line, "label '${it.name}' tidak ditemukan")
+                if (it.name !in labels) throw ParseError(ins.line, tr("label '${it.name}' tidak ditemukan", "label '${it.name}' not found"))
             }
         }
         return Program(instrs, labels)
@@ -128,9 +131,9 @@ object X86 {
         if (s.startsWith("[") && s.endsWith("]")) {
             val inner = s.substring(1, s.length - 1).replace(" ", "").lowercase()
             val m = Regex("^([a-z0-9]+)(([+-])(0x[0-9a-f]+|\\d+))?$").find(inner)
-                ?: throw ParseError(line, "alamat memori '$s' tidak valid (contoh: [rbp-8])")
+                ?: throw ParseError(line, tr("alamat memori '$s' tidak valid (contoh: [rbp-8])", "invalid memory address '$s' (example: [rbp-8])"))
             val base = ALIASES[m.groupValues[1]] ?: m.groupValues[1]
-            if (base !in REGISTERS) throw ParseError(line, "register '$base' tidak dikenal")
+            if (base !in REGISTERS) throw ParseError(line, tr("register '$base' tidak dikenal", "unknown register '$base'"))
             val off = if (m.groupValues[2].isEmpty()) 0L else {
                 val n = parseNumber(m.groupValues[4]) ?: 0L
                 if (m.groupValues[3] == "-") -n else n
@@ -138,7 +141,7 @@ object X86 {
             return Operand.Mem(base, off)
         }
         if (isJump && Regex("^[A-Za-z_.][\\w.]*$").matches(s)) return Operand.Label(s)
-        throw ParseError(line, "operand '$raw' tidak dikenali")
+        throw ParseError(line, tr("operand '$raw' tidak dikenali", "can't understand operand '$raw'"))
     }
 
     private fun State.read(op: Operand): Long = when (op) {
@@ -157,7 +160,7 @@ object X86 {
             val addr = reg(op.base) + op.offset
             copy(memory = memory + (addr to value), changed = changed + "mem:$addr")
         }
-        else -> copy(error = "Tidak bisa menulis ke operand ini")
+        else -> copy(error = tr("Tidak bisa menulis ke operand ini", "Can't write to this operand"))
     }
 
     private fun State.push(value: Long): State {
@@ -181,23 +184,23 @@ object X86 {
 
     fun step(program: Program, s0: State): State {
         if (s0.halted) return s0
-        if (s0.steps >= MAX_STEPS) return s0.copy(halted = true, error = "Berhenti: lebih dari $MAX_STEPS langkah (loop tak berujung?)")
-        if (s0.ip !in program.instrs.indices) return s0.copy(halted = true, message = "Program selesai.")
+        if (s0.steps >= MAX_STEPS) return s0.copy(halted = true, error = tr("Berhenti: lebih dari $MAX_STEPS langkah (loop tak berujung?)", "Stopped: more than $MAX_STEPS steps (infinite loop?)"))
+        if (s0.ip !in program.instrs.indices) return s0.copy(halted = true, message = tr("Program selesai.", "Program finished."))
         val ins = program.instrs[s0.ip]
         val s = s0.copy(changed = emptySet(), steps = s0.steps + 1, ip = s0.ip + 1, error = null)
         val a = ins.args.getOrNull(0)
         val b = ins.args.getOrNull(1)
         fun jumpIf(cond: Boolean): State {
             val target = program.labels[(a as Operand.Label).name]!!
-            return if (cond) s.copy(ip = target, message = "${ins.op}: lompat ke ${a.name}") else s.copy(message = "${ins.op}: kondisi salah, lanjut")
+            return if (cond) s.copy(ip = target, message = "${ins.op}: " + tr("lompat ke", "jump to") + " ${a.name}") else s.copy(message = "${ins.op}: " + tr("kondisi salah, lanjut", "condition false, continue"))
         }
         val f = s.flags
         return when (ins.op) {
-            "mov" -> s.write(a!!, s.read(b!!)).copy(message = "Salin ${fmt(s.read(b))} ke ${describe(a)}")
+            "mov" -> s.write(a!!, s.read(b!!)).copy(message = tr("Salin ${fmt(s.read(b))} ke ${describe(a)}", "Copy ${fmt(s.read(b))} into ${describe(a)}"))
             "lea" -> {
-                val m = b as? Operand.Mem ?: return s.copy(halted = true, error = "lea butuh operand memori")
+                val m = b as? Operand.Mem ?: return s.copy(halted = true, error = tr("lea butuh operand memori", "lea needs a memory operand"))
                 val addr = s.reg(m.base) + m.offset
-                s.write(a!!, addr).copy(message = "Hitung alamat ${hex(addr)} (tanpa membaca memori)")
+                s.write(a!!, addr).copy(message = tr("Hitung alamat ${hex(addr)} (tanpa membaca memori)", "Compute address ${hex(addr)} (no memory read)"))
             }
             "add", "sub" -> {
                 val x = s.read(a!!); val y = s.read(b!!)
@@ -210,24 +213,24 @@ object X86 {
             }
             "inc", "dec" -> {
                 val x = s.read(a!!); val r = if (ins.op == "inc") x + 1 else x - 1
-                s.write(a, r).copy(flags = arithFlags(r, x, 1, ins.op == "dec").copy(cf = f.cf), message = "${describe(a)} jadi ${fmt(r)}")
+                s.write(a, r).copy(flags = arithFlags(r, x, 1, ins.op == "dec").copy(cf = f.cf), message = "${describe(a)} " + tr("jadi", "becomes") + " ${fmt(r)}")
             }
             "neg" -> { val x = s.read(a!!); s.write(a, -x).copy(flags = arithFlags(-x, 0, x, true), message = "${describe(a)} = -${fmt(x)}") }
-            "not" -> { val x = s.read(a!!); s.write(a, x.inv()).copy(message = "Balik semua bit ${describe(a)}") }
+            "not" -> { val x = s.read(a!!); s.write(a, x.inv()).copy(message = tr("Balik semua bit ${describe(a)}", "Flip every bit of ${describe(a)}")) }
             "xor", "and", "or" -> {
                 val x = s.read(a!!); val y = s.read(b!!)
                 val r = when (ins.op) { "xor" -> x xor y; "and" -> x and y; else -> x or y }
-                val note = if (ins.op == "xor" && a == b) " (trik klasik untuk men-nol-kan register)" else ""
+                val note = if (ins.op == "xor" && a == b) tr(" (trik klasik untuk men-nol-kan register)", " (classic trick to zero a register)") else ""
                 s.write(a, r).copy(flags = logicFlags(r), message = "${ins.op} → ${fmt(r)}$note")
             }
             "shl", "shr" -> {
                 val x = s.read(a!!); val n = (s.read(b!!) and 63).toInt()
                 val r = if (ins.op == "shl") x shl n else x ushr n
-                s.write(a, r).copy(flags = logicFlags(r), message = "Geser bit ${if (ins.op == "shl") "kiri" else "kanan"} $n → ${fmt(r)}")
+                s.write(a, r).copy(flags = logicFlags(r), message = tr("Geser bit ${if (ins.op == "shl") "kiri" else "kanan"} $n → ${fmt(r)}", "Shift bits ${if (ins.op == "shl") "left" else "right"} $n → ${fmt(r)}"))
             }
             "cmp" -> {
                 val x = s.read(a!!); val y = s.read(b!!)
-                s.copy(flags = arithFlags(x - y, x, y, true), message = "Bandingkan ${fmt(x)} dengan ${fmt(y)} (hitung ${fmt(x)}-${fmt(y)}, hanya set flag)")
+                s.copy(flags = arithFlags(x - y, x, y, true), message = tr("Bandingkan ${fmt(x)} dengan ${fmt(y)} (hitung ${fmt(x)}-${fmt(y)}, hanya set flag)", "Compare ${fmt(x)} with ${fmt(y)} (computes ${fmt(x)}-${fmt(y)}, only sets flags)"))
             }
             "test" -> { val r = s.read(a!!) and s.read(b!!); s.copy(flags = logicFlags(r), message = "test → ZF=${if (r == 0L) 1 else 0}") }
             "jmp" -> jumpIf(true)
@@ -239,25 +242,25 @@ object X86 {
             "jge" -> jumpIf(f.sf == f.of)
             "jb" -> jumpIf(f.cf)
             "jae" -> jumpIf(!f.cf)
-            "push" -> { val v = s.read(a!!); s.push(v).copy(message = "push ${fmt(v)} → rsp turun 8 byte") }
-            "pop" -> { val (st, v) = s.pop(); st.write(a!!, v).copy(message = "pop ${fmt(v)} ke ${describe(a)} → rsp naik 8 byte") }
+            "push" -> { val v = s.read(a!!); s.push(v).copy(message = tr("push ${fmt(v)} → rsp turun 8 byte", "push ${fmt(v)} → rsp goes down 8 bytes")) }
+            "pop" -> { val (st, v) = s.pop(); st.write(a!!, v).copy(message = tr("pop ${fmt(v)} ke ${describe(a)} → rsp naik 8 byte", "pop ${fmt(v)} into ${describe(a)} → rsp goes up 8 bytes")) }
             "call" -> {
                 val target = program.labels[(a as Operand.Label).name]!!
-                s.push(s.ip.toLong()).copy(ip = target, message = "call ${a.name}: simpan return address (instruksi #${s.ip}) di stack")
+                s.push(s.ip.toLong()).copy(ip = target, message = tr("call ${a.name}: simpan return address (instruksi #${s.ip}) di stack", "call ${a.name}: save return address (instruction #${s.ip}) on the stack"))
             }
             "ret" -> {
-                if (s.reg("rsp") >= STACK_TOP) return s.copy(halted = true, message = "ret dari fungsi utama → program selesai. rax = ${fmt(s.reg("rax"))}")
+                if (s.reg("rsp") >= STACK_TOP) return s.copy(halted = true, message = tr("ret dari fungsi utama → program selesai. rax = ${fmt(s.reg("rax"))}", "ret from main → program done. rax = ${fmt(s.reg("rax"))}"))
                 val (st, v) = s.pop()
-                st.copy(ip = v.toInt(), message = "ret: kembali ke instruksi #$v")
+                st.copy(ip = v.toInt(), message = tr("ret: kembali ke instruksi #$v", "ret: back to instruction #$v"))
             }
             "leave" -> {
                 val st = s.copy(regs = s.regs + ("rsp" to s.reg("rbp")), changed = setOf("rsp"))
                 val (st2, v) = st.pop()
-                st2.copy(regs = st2.regs + ("rbp" to v), changed = st2.changed + "rbp", message = "leave: mov rsp, rbp lalu pop rbp")
+                st2.copy(regs = st2.regs + ("rbp" to v), changed = st2.changed + "rbp", message = tr("leave: mov rsp, rbp lalu pop rbp", "leave: mov rsp, rbp then pop rbp"))
             }
-            "nop" -> s.copy(message = "nop: tidak melakukan apa-apa")
-            "hlt" -> s.copy(halted = true, message = "hlt: CPU berhenti. rax = ${fmt(s.reg("rax"))}")
-            else -> s.copy(halted = true, error = "Instruksi tidak didukung: ${ins.op}")
+            "nop" -> s.copy(message = tr("nop: tidak melakukan apa-apa", "nop: does nothing"))
+            "hlt" -> s.copy(halted = true, message = tr("hlt: CPU berhenti. rax = ${fmt(s.reg("rax"))}", "hlt: CPU halted. rax = ${fmt(s.reg("rax"))}"))
+            else -> s.copy(halted = true, error = tr("Instruksi tidak didukung: ", "Unsupported instruction: ") + ins.op)
         }
     }
 
@@ -278,7 +281,9 @@ object X86 {
     }
 
     /** Contoh program siap pakai untuk Lab. */
-    val samples: List<Pair<String, String>> = listOf(
+    val samples: List<Pair<String, String>> get() = if (I18n.isEn) samplesEn else samplesId
+
+    private val samplesId: List<Pair<String, String>> = listOf(
         "Jumlah 1..5 (loop)" to """
             ; hitung 1 + 2 + 3 + 4 + 5
                 xor rax, rax      ; total = 0
@@ -321,6 +326,58 @@ object X86 {
                 push rbp
                 mov rbp, rsp
                 sub rsp, 16           ; ruang 2 variabel lokal
+                mov [rbp-8], 10       ; int a = 10
+                mov [rbp-16], 32      ; int b = 32
+                mov rax, [rbp-8]
+                add rax, [rbp-16]     ; rax = a + b
+                leave
+                ret
+        """.trimIndent(),
+    )
+
+    private val samplesEn: List<Pair<String, String>> = listOf(
+        "Sum 1..5 (loop)" to """
+            ; compute 1 + 2 + 3 + 4 + 5
+                xor rax, rax      ; total = 0
+                mov rcx, 1        ; i = 1
+            loop:
+                add rax, rcx      ; total += i
+                inc rcx           ; i++
+                cmp rcx, 6
+                jl loop           ; repeat while i < 6
+                ret               ; result in rax
+        """.trimIndent(),
+        "Functions & stack frames" to """
+            ; main calls square(7)
+            main:
+                mov rdi, 7        ; first argument (System V ABI)
+                call square
+                add rax, 1        ; result + 1
+                ret
+            square:
+                push rbp          ; prologue
+                mov rbp, rsp
+                mov rax, rdi
+                imul rax, rdi
+                pop rbp           ; epilogue
+                ret
+        """.trimIndent(),
+        "Password check (mini crackme)" to """
+            ; rdi = user input, secret key = 1337 XOR 0x55
+                mov rdi, 1337     ; try changing this number!
+                xor rdi, 0x55
+                cmp rdi, 1388
+                jne fail
+                mov rax, 1        ; access granted
+                ret
+            fail:
+                xor rax, rax      ; access denied
+                ret
+        """.trimIndent(),
+        "Local variables on the stack" to """
+                push rbp
+                mov rbp, rsp
+                sub rsp, 16           ; room for 2 locals
                 mov [rbp-8], 10       ; int a = 10
                 mov [rbp-16], 32      ; int b = 32
                 mov rax, [rbp-8]

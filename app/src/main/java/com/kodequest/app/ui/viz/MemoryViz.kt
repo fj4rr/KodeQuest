@@ -1,5 +1,6 @@
 package com.kodequest.app.ui.viz
 
+import com.kodequest.app.data.tr
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -114,13 +115,13 @@ private data class PtrStep(val line: Int, val a: String, val b: String, val p: S
 fun PointerViz() {
     val code = listOf("int a = 10;", "int b = 20;", "int *p = &a;", "*p = 42;", "p = &b;", "*p += 1;", "printf(\"%d %d\", a, b);")
     val steps = listOf(
-        PtrStep(0, "10", "?", "?", null, setOf("a"), "Variabel `a` mendapat kotak 4 byte di alamat **0x1000** berisi 10."),
-        PtrStep(1, "10", "20", "?", null, setOf("b"), "`b` ada di alamat berikutnya, **0x1004** (int = 4 byte)."),
-        PtrStep(2, "10", "20", "0x1000", 0, setOf("p"), "`p` menyimpan **alamat** a (`&a` = 0x1000). Panah = \"menunjuk ke\"."),
-        PtrStep(3, "42", "20", "0x1000", 0, setOf("a"), "`*p = 42` menulis ke alamat yang ditunjuk p, jadi **a berubah** jadi 42 tanpa menyebut nama a."),
-        PtrStep(4, "42", "20", "0x1004", 1, setOf("p"), "Isi p diganti alamat b. Panah berpindah, a tidak terpengaruh."),
-        PtrStep(5, "42", "21", "0x1004", 1, setOf("b"), "`*p += 1` menambah nilai di 0x1004 → b = 21."),
-        PtrStep(6, "42", "21", "0x1004", 1, emptySet(), "Output: **42 21**. Pointer = cara mengakses memori secara tidak langsung."),
+        PtrStep(0, "10", "?", "?", null, setOf("a"), tr("Variabel `a` mendapat kotak 4 byte di alamat **0x1000** berisi 10.", "Variable `a` gets a 4-byte box at address **0x1000** holding 10.")),
+        PtrStep(1, "10", "20", "?", null, setOf("b"), tr("`b` ada di alamat berikutnya, **0x1004** (int = 4 byte).", "`b` sits at the next address, **0x1004** (int = 4 bytes).")),
+        PtrStep(2, "10", "20", "0x1000", 0, setOf("p"), tr("`p` menyimpan **alamat** a (`&a` = 0x1000). Panah = \"menunjuk ke\".", "`p` stores the **address** of a (`&a` = 0x1000). Arrow = \"points to\".")),
+        PtrStep(3, "42", "20", "0x1000", 0, setOf("a"), tr("`*p = 42` menulis ke alamat yang ditunjuk p, jadi **a berubah** jadi 42 tanpa menyebut nama a.", "`*p = 42` writes to wherever p points, so **a changes** to 42 without ever naming a.")),
+        PtrStep(4, "42", "20", "0x1004", 1, setOf("p"), tr("Isi p diganti alamat b. Panah berpindah, a tidak terpengaruh.", "p now holds b's address. The arrow moves, a is untouched.")),
+        PtrStep(5, "42", "21", "0x1004", 1, setOf("b"), tr("`*p += 1` menambah nilai di 0x1004 → b = 21.", "`*p += 1` bumps the value at 0x1004 → b = 21.")),
+        PtrStep(6, "42", "21", "0x1004", 1, emptySet(), tr("Output: **42 21**. Pointer = cara mengakses memori secara tidak langsung.", "Output: **42 21**. Pointers = accessing memory indirectly.")),
     )
     var step by remember { mutableIntStateOf(0) }
     val s = steps[step]
@@ -131,7 +132,7 @@ fun PointerViz() {
     Column {
         CodeTrace(code, s.line, activeColor = color)
         Spacer(Modifier.height(12.dp))
-        SectionLabel("Memori (stack)")
+        SectionLabel(tr("Memori (stack)", "Memory (stack)"))
         Spacer(Modifier.height(6.dp))
         Box(Modifier.fillMaxWidth().height((CELL_H + CELL_GAP) * 3)) {
             Column(Modifier.fillMaxWidth().padding(end = 56.dp), verticalArrangement = Arrangement.spacedBy(CELL_GAP)) {
@@ -160,12 +161,12 @@ private data class PyStep(val line: Int, val obj1: List<Int>?, val obj2: List<In
 fun PyRefViz() {
     val code = listOf("a = [1, 2, 3]", "b = a", "b.append(4)", "c = a.copy()", "c.append(5)", "print(a is b, a is c)")
     val steps = listOf(
-        PyStep(0, listOf(1, 2, 3), null, mapOf("a" to 1), setOf("obj1", "a"), "Python membuat objek list di memori, lalu menempelkan **nama** `a` padanya."),
-        PyStep(1, listOf(1, 2, 3), null, mapOf("a" to 1, "b" to 1), setOf("b"), "`b = a` **tidak menyalin**. Sekarang dua nama menunjuk objek yang sama (aliasing)."),
-        PyStep(2, listOf(1, 2, 3, 4), null, mapOf("a" to 1, "b" to 1), setOf("obj1"), "Mengubah lewat `b` juga terlihat dari `a`, karena objeknya satu!"),
-        PyStep(3, listOf(1, 2, 3, 4), listOf(1, 2, 3, 4), mapOf("a" to 1, "b" to 1, "c" to 2), setOf("obj2", "c"), "`copy()` membuat **objek baru** dengan isi sama. `c` menunjuk objek berbeda."),
-        PyStep(4, listOf(1, 2, 3, 4), listOf(1, 2, 3, 4, 5), mapOf("a" to 1, "b" to 1, "c" to 2), setOf("obj2"), "Mengubah `c` tidak memengaruhi `a`/`b`."),
-        PyStep(5, listOf(1, 2, 3, 4), listOf(1, 2, 3, 4, 5), mapOf("a" to 1, "b" to 1, "c" to 2), emptySet(), "Output: **True False**. `is` membandingkan identitas objek, `==` membandingkan isi."),
+        PyStep(0, listOf(1, 2, 3), null, mapOf("a" to 1), setOf("obj1", "a"), tr("Python membuat objek list di memori, lalu menempelkan **nama** `a` padanya.", "Python creates a list object in memory, then sticks the **name** `a` on it.")),
+        PyStep(1, listOf(1, 2, 3), null, mapOf("a" to 1, "b" to 1), setOf("b"), tr("`b = a` **tidak menyalin**. Sekarang dua nama menunjuk objek yang sama (aliasing).", "`b = a` **does not copy**. Now two names point at the same object (aliasing).")),
+        PyStep(2, listOf(1, 2, 3, 4), null, mapOf("a" to 1, "b" to 1), setOf("obj1"), tr("Mengubah lewat `b` juga terlihat dari `a`, karena objeknya satu!", "Changing it through `b` shows up in `a` too, it's the same object!")),
+        PyStep(3, listOf(1, 2, 3, 4), listOf(1, 2, 3, 4), mapOf("a" to 1, "b" to 1, "c" to 2), setOf("obj2", "c"), tr("`copy()` membuat **objek baru** dengan isi sama. `c` menunjuk objek berbeda.", "`copy()` makes a **new object** with the same contents. `c` points somewhere else.")),
+        PyStep(4, listOf(1, 2, 3, 4), listOf(1, 2, 3, 4, 5), mapOf("a" to 1, "b" to 1, "c" to 2), setOf("obj2"), tr("Mengubah `c` tidak memengaruhi `a`/`b`.", "Changing `c` doesn't touch `a`/`b`.")),
+        PyStep(5, listOf(1, 2, 3, 4), listOf(1, 2, 3, 4, 5), mapOf("a" to 1, "b" to 1, "c" to 2), emptySet(), tr("Output: **True False**. `is` membandingkan identitas objek, `==` membandingkan isi.", "Output: **True False**. `is` compares identity, `==` compares contents.")),
     )
     var step by remember { mutableIntStateOf(0) }
     val s = steps[step]
@@ -177,8 +178,8 @@ fun PyRefViz() {
         CodeTrace(code, s.line, activeColor = color)
         Spacer(Modifier.height(12.dp))
         Row {
-            SectionLabel("Nama", modifier = Modifier.weight(0.35f))
-            SectionLabel("Objek (heap)", modifier = Modifier.weight(0.65f))
+            SectionLabel(tr("Nama", "Names"), modifier = Modifier.weight(0.35f))
+            SectionLabel(tr("Objek (heap)", "Objects (heap)"), modifier = Modifier.weight(0.65f))
         }
         Spacer(Modifier.height(6.dp))
         Box(Modifier.fillMaxWidth().height((CELL_H + CELL_GAP) * 3)) {
@@ -227,12 +228,12 @@ private data class RsStep(
 fun RustOwnershipViz() {
     val code = listOf("{", "    let s1 = String::from(\"halo\");", "    let s2 = s1;", "    println!(\"{s1}\");", "    let r = &s2;", "    println!(\"{r}\");", "}")
     val steps = listOf(
-        RsStep(1, "ptr·len 4·cap 4", false, null, null, true, setOf("s1", "heap"), "`s1` di stack berisi pointer, panjang, kapasitas. Teks \"halo\" ada di **heap**. s1 adalah **owner**."),
-        RsStep(2, "ptr·len 4·cap 4", true, "ptr·len 4·cap 4", null, true, setOf("s2"), "**Move**: ownership pindah ke `s2`. Data heap tidak disalin, `s1` dinyatakan tidak valid."),
-        RsStep(3, "ptr·len 4·cap 4", true, "ptr·len 4·cap 4", null, true, setOf("s1"), "❌ **error[E0382]: borrow of moved value: `s1`**. Compiler menolak, mencegah use-after-free.", error = true),
-        RsStep(4, "ptr·len 4·cap 4", true, "ptr·len 4·cap 4", "&s2", true, setOf("r"), "`r = &s2` **meminjam** (borrow) tanpa mengambil ownership. Garis putus-putus = referensi."),
-        RsStep(5, "ptr·len 4·cap 4", true, "ptr·len 4·cap 4", "&s2", true, setOf("r"), "Membaca lewat referensi aman: s2 masih owner dan masih hidup."),
-        RsStep(6, null, true, null, null, false, setOf("heap"), "Akhir scope: `r` berakhir, lalu `s2` di-**drop** → heap dibebaskan tepat **sekali**. Tidak ada double free, tanpa garbage collector."),
+        RsStep(1, "ptr·len 4·cap 4", false, null, null, true, setOf("s1", "heap"), tr("`s1` di stack berisi pointer, panjang, kapasitas. Teks \"halo\" ada di **heap**. s1 adalah **owner**.", "`s1` on the stack holds a pointer, length, capacity. The text \"halo\" lives on the **heap**. s1 is the **owner**.")),
+        RsStep(2, "ptr·len 4·cap 4", true, "ptr·len 4·cap 4", null, true, setOf("s2"), tr("**Move**: ownership pindah ke `s2`. Data heap tidak disalin, `s1` dinyatakan tidak valid.", "**Move**: ownership goes to `s2`. Heap data isn't copied, `s1` becomes invalid.")),
+        RsStep(3, "ptr·len 4·cap 4", true, "ptr·len 4·cap 4", null, true, setOf("s1"), tr("❌ **error[E0382]: borrow of moved value: `s1`**. Compiler menolak, mencegah use-after-free.", "❌ **error[E0382]: borrow of moved value: `s1`**. The compiler says no, preventing a use-after-free."), error = true),
+        RsStep(4, "ptr·len 4·cap 4", true, "ptr·len 4·cap 4", "&s2", true, setOf("r"), tr("`r = &s2` **meminjam** (borrow) tanpa mengambil ownership. Garis putus-putus = referensi.", "`r = &s2` **borrows** without taking ownership. Dashed line = reference.")),
+        RsStep(5, "ptr·len 4·cap 4", true, "ptr·len 4·cap 4", "&s2", true, setOf("r"), tr("Membaca lewat referensi aman: s2 masih owner dan masih hidup.", "Reading through the reference is safe: s2 is still the owner and still alive.")),
+        RsStep(6, null, true, null, null, false, setOf("heap"), tr("Akhir scope: `r` berakhir, lalu `s2` di-**drop** → heap dibebaskan tepat **sekali**. Tidak ada double free, tanpa garbage collector.", "End of scope: `r` ends, then `s2` gets **dropped** → heap freed exactly **once**. No double free, no garbage collector.")),
     )
     var step by remember { mutableIntStateOf(0) }
     val s = steps[step]
@@ -275,6 +276,6 @@ fun RustOwnershipViz() {
         }
         Narration(s.say, if (s.error) KQ.Danger else KQ.Cyan)
         Stepper(step, steps.size, { step = it }, color)
-        Text("Tip: Lihat bagaimana compiler mencegah bug yang di C hanya terdeteksi saat runtime.", style = MaterialTheme.typography.bodySmall.copy(fontFamily = Mono), color = KQ.TextDim, modifier = Modifier.padding(top = 6.dp))
+        Text(tr("Tip: Lihat bagaimana compiler mencegah bug yang di C hanya terdeteksi saat runtime.", "Tip: see how the compiler blocks bugs that C would only catch at runtime."), style = MaterialTheme.typography.bodySmall.copy(fontFamily = Mono), color = KQ.TextDim, modifier = Modifier.padding(top = 6.dp))
     }
 }

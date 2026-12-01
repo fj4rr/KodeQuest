@@ -1,5 +1,6 @@
 package com.kodequest.app.ui.kingdom
 
+import com.kodequest.app.data.tr
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
@@ -67,9 +68,9 @@ fun BattleScreen(controller: AppController, onExit: () -> Unit) {
     val active = remember { p.kingdom.activeEvent }
     if (active == null) {
         Column(Modifier.fillMaxSize().background(Pal.c('k')).padding(24.dp), verticalArrangement = Arrangement.Center) {
-            Text("Tidak ada musuh saat ini. Kerajaanmu aman!", style = pixelText(16.sp))
+            Text(tr("Tidak ada musuh saat ini. Kerajaanmu aman!", "No enemies right now. Your kingdom is safe!"), style = pixelText(16.sp))
             Spacer(Modifier.height(12.dp))
-            PixelButton("KEMBALI", onClick = onExit)
+            PixelButton(tr("KEMBALI", "BACK"), onClick = onExit)
         }
         return
     }
@@ -121,7 +122,7 @@ fun BattleScreen(controller: AppController, onExit: () -> Unit) {
                 repeat(maxHearts) { i -> PixelImage(if (i < hearts) Sprites.HEART else Sprites.HEART_EMPTY, pixel = 3.dp) }
             }
             Text(
-                "SOAL ${minOf(qi + 1, questions.size)}/${questions.size}",
+                tr("SOAL", "QUESTION") + " ${minOf(qi + 1, questions.size)}/${questions.size}",
                 style = pixelText(11.sp),
                 modifier = Modifier.align(Alignment.BottomEnd).padding(10.dp),
             )
@@ -132,26 +133,26 @@ fun BattleScreen(controller: AppController, onExit: () -> Unit) {
         if (o != null) {
             Box(Modifier.fillMaxSize()) {
                 Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(if (o.won) "★ KEMENANGAN! ★" else "✖ KALAH...", style = pixelText(24.sp, if (o.won) Pal.c('y') else Pal.c('r')))
+                    Text(if (o.won) tr("★ KEMENANGAN! ★", "★ VICTORY! ★") else tr("✖ KALAH...", "✖ DEFEAT..."), style = pixelText(24.sp, if (o.won) Pal.c('y') else Pal.c('r')))
                     Text(o.message, style = pixelText(13.sp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         PixelImage(Sprites.COIN, pixel = 4.dp)
-                        Text(" ${if (o.coinsDelta >= 0) "+" else ""}${o.coinsDelta} koin", style = pixelText(16.sp, Pal.c('y')))
+                        Text(" ${if (o.coinsDelta >= 0) "+" else ""}${o.coinsDelta} " + tr("koin", "coins"), style = pixelText(16.sp, Pal.c('y')))
                         if (o.xpGained > 0) Text("   +${o.xpGained} XP", style = pixelText(16.sp, Pal.c('g')))
                     }
-                    PixelButton("KEMBALI KE KERAJAAN", Modifier.fillMaxWidth(), onClick = onExit)
+                    PixelButton(tr("KEMBALI KE KERAJAAN", "BACK TO KINGDOM"), Modifier.fillMaxWidth(), onClick = onExit)
                 }
                 Confetti(trigger = if (o.won) o else null)
             }
         } else if (q != null) {
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("Jawab benar untuk menyerang! Salah = desa terkena serangan.", style = pixelText(11.sp, Pal.c('s')))
+                Text(tr("Jawab benar untuk menyerang! Salah = desa terkena serangan.", "Answer right to attack! Wrong = your village takes a hit."), style = pixelText(11.sp, Pal.c('s')))
                 RichText(q.prompt, style = pixelText(15.sp))
                 ChallengeInput(q, draft, enabled = !checked, color = Pal.c('y'), langHint = trackOf[q] ?: "c") { draft = it }
                 if (checked) {
                     Column(Modifier.fillMaxWidth().pixelPanel(if (lastOk) Pal.c('G') else Pal.c('r'))) {
-                        Text(if (lastOk) "TEPAT SASARAN!" else "MELESET!", style = pixelText(14.sp, Pal.c('y')))
-                        if (!lastOk) Text("Jawaban: ${correctAnswerText(q)}", style = CodeStyle.copy(color = Pal.c('w')))
+                        Text(if (lastOk) tr("TEPAT SASARAN!", "DIRECT HIT!") else tr("MELESET!", "MISSED!"), style = pixelText(14.sp, Pal.c('y')))
+                        if (!lastOk) Text(tr("Jawaban: ", "Answer: ") + correctAnswerText(q), style = CodeStyle.copy(color = Pal.c('w')))
                         RichText(q.explanation, style = pixelText(11.sp))
                     }
                 }
@@ -159,9 +160,9 @@ fun BattleScreen(controller: AppController, onExit: () -> Unit) {
             Box(Modifier.fillMaxWidth().padding(12.dp)) {
                 PixelButton(
                     when {
-                        !checked -> "⚔ SERANG"
-                        enemyHp <= 0 || hearts <= 0 || qi >= questions.lastIndex -> "LIHAT HASIL"
-                        else -> "LANJUT ▶"
+                        !checked -> tr("⚔ SERANG", "⚔ ATTACK")
+                        enemyHp <= 0 || hearts <= 0 || qi >= questions.lastIndex -> tr("LIHAT HASIL", "SEE RESULT")
+                        else -> tr("LANJUT ▶", "NEXT ▶")
                     },
                     Modifier.fillMaxWidth(),
                     color = if (!checked) Pal.c('y') else Pal.c('g'),

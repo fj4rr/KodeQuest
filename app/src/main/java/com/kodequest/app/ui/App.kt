@@ -52,10 +52,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.kodequest.app.data.I18n
+import com.kodequest.app.data.Lang
 import com.kodequest.app.data.ProgressStore
+import com.kodequest.app.data.tr
+import androidx.compose.runtime.key
 import com.kodequest.app.data.TrackId
 import com.kodequest.app.data.VisualKind
-import com.kodequest.app.data.content.Catalog
 import com.kodequest.app.platform.PlatformBackHandler
 import com.kodequest.app.ui.screens.AboutScreen
 import com.kodequest.app.ui.kingdom.BattleScreen
@@ -117,26 +120,32 @@ class Navigator(initial: List<String>) {
     fun switchTab(r: Route) { forward = true; stack = listOf(r.key) }
 }
 
-private val tabs = listOf(
-    Triple(Route.Home, "Beranda", Icons.Filled.Home),
-    Triple(Route.Kingdom, "Kerajaan", Icons.Filled.Castle),
+private val tabs get() = listOf(
+    Triple(Route.Home, tr("Beranda", "Home"), Icons.Filled.Home),
+    Triple(Route.Kingdom, tr("Kerajaan", "Kingdom"), Icons.Filled.Castle),
     Triple(Route.Labs, "Lab", Icons.Filled.Science),
-    Triple(Route.Profile, "Prestasi", Icons.Filled.EmojiEvents),
-    Triple(Route.About, "Sumber", Icons.Filled.Info),
+    Triple(Route.Profile, tr("Prestasi", "Progress"), Icons.Filled.EmojiEvents),
+    Triple(Route.About, tr("Sumber", "Sources"), Icons.Filled.Info),
 )
 
 /** Audio game yang bisa diakses dari layar mana pun. */
 val LocalGameAudio = staticCompositionLocalOf<GameAudio> { NoAudio }
 
 @Composable
-fun KodeQuestApp(store: ProgressStore, audio: GameAudio = NoAudio) {
+fun KodeQuestApp(store: ProgressStore, audio: GameAudio = NoAudio, startRoute: String? = null, startLang: String? = null) {
     KodeQuestTheme {
       CompositionLocalProvider(LocalGameAudio provides audio) {
         val scope = rememberCoroutineScope()
-        val controller = remember(store) { AppController(store, Catalog.tracks, scope) }
+        val controller = remember(store) { AppController(store, scope) }
         val settings by controller.progress.collectAsState()
+        LaunchedEffect(startLang) { Lang.fromCode(startLang)?.let { controller.setLanguage(it) } }
         LaunchedEffect(settings.soundOn, settings.musicOn) { audio.setEnabled(settings.soundOn, settings.musicOn) }
-        var savedStack by rememberSaveable { mutableStateOf(listOf(Route.Home.key)) }
+        val lang = Lang.fromCode(settings.language) ?: deviceLang()
+        I18n.lang = lang
+      key(lang) {
+        var savedStack by rememberSaveable {
+            mutableStateOf(listOfNotNull(Route.Home.key, startRoute?.takeIf { it.isNotBlank() && it != Route.Home.key }))
+        }
         val nav = remember { Navigator(savedStack) }
         LaunchedEffect(nav.stack) { savedStack = nav.stack }
         PlatformBackHandler(enabled = nav.stack.size > 1) { nav.pop() }
@@ -196,8 +205,13 @@ fun KodeQuestApp(store: ProgressStore, audio: GameAudio = NoAudio) {
             EventToasts(controller, Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 8.dp))
         }
       }
+      }
     }
 }
+
+/** Indonesian if the phone is set to Indonesian, English otherwise. */
+private fun deviceLang(): Lang =
+    if (java.util.Locale.getDefault().language in setOf("in", "id")) Lang.ID else Lang.EN
 
 @Composable
 private fun BottomBar(current: Route, onSelect: (Route) -> Unit) {
@@ -239,7 +253,7 @@ private fun EventToasts(controller: AppController, modifier: Modifier) {
     ) {
         val e = visible
         val (icon, title, subtitle, color) = when (e) {
-            is GameEvent.BadgeUnlocked -> Quad(e.badge.icon, "Badge terbuka: ${e.badge.title}", e.badge.description, KQ.Gold)
+            is GameEvent.BadgeUnlocked -> Quad(e.badge.icon, tr("Badge terbuka: ", "Badge unlocked: ") + e.badge.title, e.badge.description, KQ.Gold)
             is GameEvent.XpGained -> Quad("⚡", "+${e.amount} XP", e.reason, KQ.Neon)
             is GameEvent.Info -> Quad(e.icon, e.title, e.subtitle, KQ.Cyan)
             null -> Quad("", "", "", KQ.Neon)

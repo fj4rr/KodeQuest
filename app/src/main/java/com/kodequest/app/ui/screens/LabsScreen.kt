@@ -1,5 +1,6 @@
 package com.kodequest.app.ui.screens
 
+import com.kodequest.app.data.tr
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -46,8 +47,8 @@ fun LabsScreen(controller: AppController, onOpen: (VisualKind) -> Unit) {
     val p by controller.progress.collectAsState()
     LazyColumn(contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
-            Text("Lab Visual", style = MaterialTheme.typography.headlineMedium.copy(fontFamily = Mono), color = KQ.Neon)
-            Text("Eksperimen interaktif untuk konsep yang sulit dibayangkan. Buka lab baru untuk +10 XP.", style = MaterialTheme.typography.bodyMedium, color = KQ.TextDim)
+            Text(tr("Lab Visual", "Visual Labs"), style = MaterialTheme.typography.headlineMedium.copy(fontFamily = Mono), color = KQ.Neon)
+            Text(tr("Eksperimen interaktif untuk konsep yang sulit dibayangkan. Buka lab baru untuk +10 XP.", "Interactive experiments for concepts that are hard to picture. Open a new lab for +10 XP."), style = MaterialTheme.typography.bodyMedium, color = KQ.TextDim)
         }
         items(VisualKind.entries) { kind ->
             val opened = kind.name in p.labsOpened
@@ -78,7 +79,7 @@ fun LabScreen(controller: AppController, kind: VisualKind, onBack: () -> Unit) {
     LaunchedEffect(kind) { controller.openLab(kind) }
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().background(KQ.Surface).padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Kembali", tint = KQ.Text) }
+            IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, tr("Kembali", "Back"), tint = KQ.Text) }
             Text("${labEmoji(kind)}  ${kind.title}", style = MaterialTheme.typography.titleMedium, color = KQ.Text)
         }
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
@@ -94,17 +95,15 @@ fun AboutScreen() {
     val uri = LocalUriHandler.current
     LazyColumn(contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item {
-            Text("Tentang KodeQuest", style = MaterialTheme.typography.headlineMedium.copy(fontFamily = Mono), color = KQ.Neon)
+            Text(tr("Tentang KodeQuest", "About KodeQuest"), style = MaterialTheme.typography.headlineMedium.copy(fontFamily = Mono), color = KQ.Neon)
             Spacer(Modifier.height(6.dp))
             Text(
-                "Aplikasi belajar C, Python, Rust, dan Assembly/Reverse Engineering dengan gamifikasi. " +
-                    "Materi ditulis ulang dalam Bahasa Indonesia berdasarkan sumber terbuka di bawah ini. " +
-                    "Konten materi dirilis di bawah CC BY-SA 4.0 dan kode aplikasi di bawah lisensi MIT.",
+                tr("Aplikasi belajar C, Python, Rust, dan Assembly/Reverse Engineering dengan gamifikasi. Materi ditulis ulang dalam Bahasa Indonesia berdasarkan sumber terbuka di bawah ini. Konten materi dirilis di bawah CC BY-SA 4.0 dan kode aplikasi di bawah lisensi MIT.", "A gamified app for learning C, Python, Rust, and Assembly/Reverse Engineering. Lessons are rewritten from the open sources below. Lesson content is CC BY-SA 4.0 and the app code is MIT."),
                 style = MaterialTheme.typography.bodyMedium,
                 color = KQ.Text,
             )
         }
-        item { SectionLabel("Sumber terbuka", modifier = Modifier.padding(top = 12.dp)) }
+        item { SectionLabel(tr("Sumber terbuka", "Open sources"), modifier = Modifier.padding(top = 12.dp)) }
         items(Sources.all) { s ->
             Column(
                 Modifier
@@ -122,15 +121,15 @@ fun AboutScreen() {
         item {
             SectionLabel("Video", modifier = Modifier.padding(top = 12.dp))
             Text(
-                "Video diputar lewat embed resmi YouTube dan tetap menjadi milik kreatornya masing-masing (freeCodeCamp.org, Fireship, CS50, dan lainnya).",
+                tr("Video diputar lewat embed resmi YouTube dan tetap menjadi milik kreatornya masing-masing (freeCodeCamp.org, Fireship, CS50, dan lainnya).", "Videos play through YouTube's official embed and belong to their creators (freeCodeCamp.org, Fireship, CS50, and others)."),
                 style = MaterialTheme.typography.bodySmall,
                 color = KQ.TextDim,
             )
         }
         item {
-            SectionLabel("Etika keamanan", modifier = Modifier.padding(top = 12.dp))
+            SectionLabel(tr("Etika keamanan", "Security ethics"), modifier = Modifier.padding(top = 12.dp))
             Text(
-                "Materi red team disediakan untuk pendidikan dan pengujian yang sah. Selalu minta izin tertulis sebelum menguji sistem orang lain, dan gunakan lab legal seperti picoCTF, TryHackMe, HackTheBox, OverTheWire, dan pwn.college.",
+                tr("Materi red team disediakan untuk pendidikan dan pengujian yang sah. Selalu minta izin tertulis sebelum menguji sistem orang lain, dan gunakan lab legal seperti picoCTF, TryHackMe, HackTheBox, OverTheWire, dan pwn.college.", "Red team content is for learning and legit testing only. Always get written permission before testing someone else's system, and use legal labs like picoCTF, TryHackMe, HackTheBox, OverTheWire, and pwn.college."),
                 style = MaterialTheme.typography.bodySmall,
                 color = KQ.TextDim,
             )

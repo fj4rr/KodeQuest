@@ -3,6 +3,7 @@ package com.kodequest.app.game
 import com.kodequest.app.data.Progress
 import com.kodequest.app.data.Track
 import com.kodequest.app.data.TrackId
+import com.kodequest.app.data.tr
 import kotlin.math.roundToInt
 
 /** Aturan XP. Semua angka di satu tempat supaya mudah di-tuning. */
@@ -78,13 +79,18 @@ object Streaks {
         if (p.lastActiveDay >= today - 1) p.streak else 0
 }
 
-data class Badge(
+class Badge(
     val id: String,
-    val title: String,
-    val description: String,
+    private val titleId: String,
+    private val descId: String,
     val icon: String,
+    private val titleEn: String = titleId,
+    private val descEn: String = descId,
     val unlocked: (Progress, List<Track>) -> Boolean,
-)
+) {
+    val title: String get() = tr(titleId, titleEn)
+    val description: String get() = tr(descId, descEn)
+}
 
 object Badges {
     private fun trackDone(p: Progress, tracks: List<Track>, id: TrackId): Boolean {
@@ -93,31 +99,31 @@ object Badges {
     }
 
     val all: List<Badge> = listOf(
-        Badge("first_blood", "First Blood", "Selesaikan pelajaran pertamamu", "🩸") { p, _ -> p.completed.isNotEmpty() },
-        Badge("streak_3", "Panas!", "Streak 3 hari", "🔥") { p, _ -> p.longestStreak >= 3 },
-        Badge("streak_7", "Seminggu Penuh", "Streak 7 hari", "⚡") { p, _ -> p.longestStreak >= 7 },
-        Badge("streak_30", "Tak Terhentikan", "Streak 30 hari", "🌋") { p, _ -> p.longestStreak >= 30 },
-        Badge("perfect", "Flawless", "Selesaikan pelajaran tanpa salah", "💎") { p, _ -> p.perfectRuns >= 1 },
-        Badge("perfect_10", "Sniper", "10 pelajaran sempurna", "🎯") { p, _ -> p.perfectRuns >= 10 },
-        Badge("answers_100", "Seratus Benar", "Jawab 100 soal dengan benar", "💯") { p, _ -> p.correctAnswers >= 100 },
-        Badge("c_master", "Pointer Master", "Tamatkan jalur C", "🧷") { p, t -> trackDone(p, t, TrackId.C) },
-        Badge("py_master", "Pythonista", "Tamatkan jalur Python", "🐍") { p, t -> trackDone(p, t, TrackId.PYTHON) },
-        Badge("rust_master", "Borrow Checker Tamer", "Tamatkan jalur Rust", "🦀") { p, t -> trackDone(p, t, TrackId.RUST) },
-        Badge("asm_master", "Reverse Engineer", "Tamatkan jalur Assembly & RE", "🔬") { p, t -> trackDone(p, t, TrackId.ASM) },
-        Badge("polyglot", "Polyglot", "Selesaikan minimal 1 pelajaran di keempat jalur", "🌐") { p, t ->
+        Badge("first_blood", "First Blood", "Selesaikan pelajaran pertamamu", "🩸", "First Blood", "Finish your first lesson") { p, _ -> p.completed.isNotEmpty() },
+        Badge("streak_3", "Panas!", "Streak 3 hari", "🔥", "On Fire!", "3-day streak") { p, _ -> p.longestStreak >= 3 },
+        Badge("streak_7", "Seminggu Penuh", "Streak 7 hari", "⚡", "Full Week", "7-day streak") { p, _ -> p.longestStreak >= 7 },
+        Badge("streak_30", "Tak Terhentikan", "Streak 30 hari", "🌋", "Unstoppable", "30-day streak") { p, _ -> p.longestStreak >= 30 },
+        Badge("perfect", "Flawless", "Selesaikan pelajaran tanpa salah", "💎", "Flawless", "Finish a lesson with zero mistakes") { p, _ -> p.perfectRuns >= 1 },
+        Badge("perfect_10", "Sniper", "10 pelajaran sempurna", "🎯", "Sniper", "10 perfect lessons") { p, _ -> p.perfectRuns >= 10 },
+        Badge("answers_100", "Seratus Benar", "Jawab 100 soal dengan benar", "💯", "Hundred Club", "Answer 100 questions correctly") { p, _ -> p.correctAnswers >= 100 },
+        Badge("c_master", "Pointer Master", "Tamatkan jalur C", "🧷", "Pointer Master", "Complete the C track") { p, t -> trackDone(p, t, TrackId.C) },
+        Badge("py_master", "Pythonista", "Tamatkan jalur Python", "🐍", "Pythonista", "Complete the Python track") { p, t -> trackDone(p, t, TrackId.PYTHON) },
+        Badge("rust_master", "Borrow Checker Tamer", "Tamatkan jalur Rust", "🦀", "Borrow Checker Tamer", "Complete the Rust track") { p, t -> trackDone(p, t, TrackId.RUST) },
+        Badge("asm_master", "Reverse Engineer", "Tamatkan jalur Assembly & RE", "🔬", "Reverse Engineer", "Complete the Assembly & RE track") { p, t -> trackDone(p, t, TrackId.ASM) },
+        Badge("polyglot", "Polyglot", "Selesaikan minimal 1 pelajaran di keempat jalur", "🌐", "Polyglot", "Finish at least 1 lesson in all four tracks") { p, t ->
             t.all { track -> track.lessons.any { it.id in p.completed } }
         },
-        Badge("blue_team", "Blue Team Defender", "Baca 5 catatan keamanan", "🛡️") { p, _ -> p.cyberRead.size >= 5 },
-        Badge("lab_rat", "Lab Rat", "Buka semua lab visualisasi", "🧪") { p, _ -> p.labsOpened.size >= 6 },
-        Badge("cinephile", "Sinefil", "Tonton 5 video materi", "🎬") { p, _ -> p.videosWatched.size >= 5 },
-        Badge("xp_1000", "Seribu XP", "Kumpulkan 1000 XP", "🏆") { p, _ -> p.xp >= 1000 },
-        Badge("first_build", "Peletak Batu Pertama", "Bangun bangunan pertamamu", "🧱") { p, _ -> p.kingdom.buildings.values.any { it > 0 } },
-        Badge("architect", "Arsitek", "Total 15 level bangunan", "📐") { p, _ -> p.kingdom.buildings.values.sum() >= 15 },
-        Badge("defender", "Pembela Desa", "Menangkan 3 event", "⚔️") { p, _ -> p.kingdom.eventsWon >= 3 },
-        Badge("dragon_slayer", "Pembasmi Naga", "Kalahkan seekor naga", "🐉") { p, _ -> p.kingdom.dragonsSlain >= 1 },
-        Badge("town", "Wali Kota", "Kembangkan desamu menjadi Kota Kecil", "🏘️") { p, _ -> KingdomRules.tierFor(p.xp).index >= 2 },
-        Badge("ruler", "Sang Penguasa", "Capai tahap Kerajaan", "👑") { p, _ -> KingdomRules.tierFor(p.xp).index >= 4 },
-        Badge("rich", "Saudagar", "Kumpulkan total 2000 koin", "💰") { p, _ -> p.kingdom.totalCoinsEarned >= 2000 },
+        Badge("blue_team", "Blue Team Defender", "Baca 5 catatan keamanan", "🛡️", "Blue Team Defender", "Read 5 security notes") { p, _ -> p.cyberRead.size >= 5 },
+        Badge("lab_rat", "Lab Rat", "Buka semua lab visualisasi", "🧪", "Lab Rat", "Open every visualization lab") { p, _ -> p.labsOpened.size >= 6 },
+        Badge("cinephile", "Sinefil", "Tonton 5 video materi", "🎬", "Cinephile", "Watch 5 lesson videos") { p, _ -> p.videosWatched.size >= 5 },
+        Badge("xp_1000", "Seribu XP", "Kumpulkan 1000 XP", "🏆", "Thousand XP", "Earn 1000 XP") { p, _ -> p.xp >= 1000 },
+        Badge("first_build", "Peletak Batu Pertama", "Bangun bangunan pertamamu", "🧱", "First Stone", "Build your first building") { p, _ -> p.kingdom.buildings.values.any { it > 0 } },
+        Badge("architect", "Arsitek", "Total 15 level bangunan", "📐", "Architect", "15 building levels in total") { p, _ -> p.kingdom.buildings.values.sum() >= 15 },
+        Badge("defender", "Pembela Desa", "Menangkan 3 event", "⚔️", "Village Defender", "Win 3 events") { p, _ -> p.kingdom.eventsWon >= 3 },
+        Badge("dragon_slayer", "Pembasmi Naga", "Kalahkan seekor naga", "🐉", "Dragon Slayer", "Defeat a dragon") { p, _ -> p.kingdom.dragonsSlain >= 1 },
+        Badge("town", "Wali Kota", "Kembangkan desamu menjadi Kota Kecil", "🏘️", "Mayor", "Grow your village into a Small Town") { p, _ -> KingdomRules.tierFor(p.xp).index >= 2 },
+        Badge("ruler", "Sang Penguasa", "Capai tahap Kerajaan", "👑", "The Ruler", "Reach the Kingdom tier") { p, _ -> KingdomRules.tierFor(p.xp).index >= 4 },
+        Badge("rich", "Saudagar", "Kumpulkan total 2000 koin", "💰", "Tycoon", "Earn 2000 coins in total") { p, _ -> p.kingdom.totalCoinsEarned >= 2000 },
     )
 
     fun byId(id: String): Badge? = all.firstOrNull { it.id == id }

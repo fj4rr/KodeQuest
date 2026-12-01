@@ -1,9 +1,12 @@
 package com.kodequest.app.ui
 
+import com.kodequest.app.data.Lang
+import com.kodequest.app.data.tr
 import com.kodequest.app.data.Progress
 import com.kodequest.app.data.ProgressStore
 import com.kodequest.app.data.Track
 import com.kodequest.app.data.VisualKind
+import com.kodequest.app.data.content.Catalog
 import com.kodequest.app.game.Badge
 import com.kodequest.app.game.Badges
 import com.kodequest.app.game.BattleOutcome
@@ -30,11 +33,13 @@ sealed interface GameEvent {
 /** State + aksi utama aplikasi. Tidak bergantung ke Android sehingga mudah dites. */
 class AppController(
     private val store: ProgressStore,
-    val tracks: List<Track>,
     private val scope: CoroutineScope,
     private val today: () -> Long = { LocalDate.now().toEpochDay() },
     private val now: () -> Long = { System.currentTimeMillis() },
 ) {
+    /** Lessons in the current language (same IDs in every language). */
+    val tracks: List<Track> get() = Catalog.tracks
+
     fun nowMillis(): Long = now()
     val progress: StateFlow<Progress> = store.progress.stateIn(scope, SharingStarted.Eagerly, Progress())
     val events = MutableSharedFlow<GameEvent>(extraBufferCapacity = 8)
@@ -64,25 +69,25 @@ class AppController(
                 newBadges = b
                 next
             }
-            events.tryEmit(GameEvent.XpGained(amount, "$reason · +${KingdomRules.COIN_SMALL_ACTION} koin"))
+            events.tryEmit(GameEvent.XpGained(amount, "$reason · +${KingdomRules.COIN_SMALL_ACTION} " + tr("koin", "coins")))
             newBadges.forEach { events.tryEmit(GameEvent.BadgeUnlocked(it)) }
         }
     }
 
     fun markCyberRead(lessonId: String) = award(
-        XpRules.CYBER_READ, "Catatan keamanan dibaca",
+        XpRules.CYBER_READ, tr("Catatan keamanan dibaca", "Security note read"),
         mutate = { it.copy(cyberRead = it.cyberRead + lessonId) },
         alreadyDone = { lessonId in it.cyberRead },
     )
 
     fun openLab(kind: VisualKind) = award(
-        XpRules.LAB_FIRST_OPEN, "Lab baru dibuka",
+        XpRules.LAB_FIRST_OPEN, tr("Lab baru dibuka", "New lab opened"),
         mutate = { it.copy(labsOpened = it.labsOpened + kind.name) },
         alreadyDone = { kind.name in it.labsOpened },
     )
 
     fun watchVideo(videoId: String) = award(
-        XpRules.VIDEO_FIRST_OPEN, "Video ditonton",
+        XpRules.VIDEO_FIRST_OPEN, tr("Video ditonton", "Video watched"),
         mutate = { it.copy(videosWatched = it.videosWatched + videoId) },
         alreadyDone = { videoId in it.videosWatched },
     )
@@ -109,7 +114,7 @@ class AppController(
         val after = store.progress.first().kingdom.activeEvent
         if (before == null && after != null) {
             val t = KingdomRules.eventType(after)
-            events.tryEmit(GameEvent.Info(t.emoji, t.name, "Buka kerajaanmu dan pertahankan warga!"))
+            events.tryEmit(GameEvent.Info(t.emoji, t.name, tr("Buka kerajaanmu dan pertahankan warga!", "Open your kingdom and defend your people!")))
         }
     }
 
@@ -152,5 +157,7 @@ class AppController(
 
     fun setDailyGoal(goal: Int) = scope.launch { store.update { it.copy(dailyGoal = goal) } }
 
-    fun resetProgress() = scope.launch { store.update { Progress() } }
+    fun setLanguage(lang: Lang) = scope.launch { store.update { it.copy(language = lang.code) } }
+
+    fun resetProgress() = scope.launch { store.update { Progress(language = it.language) } }
 }

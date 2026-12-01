@@ -1,5 +1,6 @@
 package com.kodequest.app.ui.viz
 
+import com.kodequest.app.data.tr
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -86,7 +87,7 @@ fun X86Lab(compact: Boolean) {
             OutlinedTextField(
                 value = source,
                 onValueChange = { source = it },
-                label = { Text("Editor assembly (sintaks Intel)") },
+                label = { Text(tr("Editor assembly (sintaks Intel)", "Assembly editor (Intel syntax)")) },
                 textStyle = CodeStyle.copy(fontSize = 12.sp),
                 modifier = Modifier.fillMaxWidth().heightIn(min = 160.dp),
                 colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = KQ.Neon, cursorColor = KQ.Neon, focusedLabelColor = KQ.Neon),
@@ -126,12 +127,12 @@ fun X86Lab(compact: Boolean) {
             // Stack
             val rsp = state.reg("rsp")
             val stackEntries = state.memory.keys.filter { it >= rsp - 8 && it < X86.STACK_TOP }.sortedDescending()
-            SectionLabel("Stack (alamat tinggi → rendah)")
+            SectionLabel(tr("Stack (alamat tinggi → rendah)", "Stack (high → low address)"))
             Column(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(KQ.CodeBg).padding(8.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                if (stackEntries.isEmpty()) Text("(kosong)", style = CodeStyle.copy(color = KQ.TextDim))
+                if (stackEntries.isEmpty()) Text(tr("(kosong)", "(empty)"), style = CodeStyle.copy(color = KQ.TextDim))
                 stackEntries.forEach { addr ->
                     val isTop = addr == rsp
                     val changed = "mem:$addr" in state.changed
@@ -156,7 +157,7 @@ fun X86Lab(compact: Boolean) {
                 OutlinedButton(onClick = { running = !running }, enabled = !state.halted) { Text(if (running) "Pause ⏸" else "Run ⏩") }
                 OutlinedButton(onClick = { running = false; state = X86.initialState() }) { Text("Reset ⟲") }
             }
-            Text("Langkah: ${state.steps}", style = MaterialTheme.typography.labelSmall, color = KQ.TextDim)
+            Text(tr("Langkah: ", "Steps: ") + state.steps, style = MaterialTheme.typography.labelSmall, color = KQ.TextDim)
         }
     }
 }

@@ -30,6 +30,8 @@ data class Progress(
     val kingdom: KingdomState = KingdomState(),
     val soundOn: Boolean = true,
     val musicOn: Boolean = true,
+    /** "id" / "en"; empty = not chosen yet (follow device language). */
+    val language: String = "",
 ) {
     fun toJson(): String = json.encodeToString(serializer(), this)
 

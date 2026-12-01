@@ -1,5 +1,6 @@
 package com.kodequest.app.ui.screens
 
+import com.kodequest.app.data.tr
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.tween
@@ -103,7 +104,7 @@ fun HomeScreen(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text("KodeQuest", style = MaterialTheme.typography.headlineMedium.copy(fontFamily = Mono, fontWeight = FontWeight.Black), color = KQ.Neon)
-                            Text("> belajar C · Python · Rust · ASM_", style = MaterialTheme.typography.bodySmall.copy(fontFamily = Mono), color = KQ.TextDim)
+                            Text(tr("> belajar C · Python · Rust · ASM_", "> learn C · Python · Rust · ASM_"), style = MaterialTheme.typography.bodySmall.copy(fontFamily = Mono), color = KQ.TextDim)
                         }
                         Row(
                             Modifier.clip(RoundedCornerShape(50)).background(KQ.Surface.copy(alpha = 0.8f)).padding(horizontal = 12.dp, vertical = 6.dp),
@@ -122,7 +123,7 @@ fun HomeScreen(
                             Text(Levels.rank(level), style = MaterialTheme.typography.titleLarge, color = KQ.Text)
                             Row(verticalAlignment = Alignment.Bottom) {
                                 CountUpText(p.xp, MaterialTheme.typography.titleMedium.copy(fontFamily = Mono), color = KQ.Gold, suffix = " XP")
-                                Text("  / ${Levels.xpForLevel(level + 1)} ke Lv ${level + 1}", style = MaterialTheme.typography.bodySmall, color = KQ.TextDim)
+                                Text("  / ${Levels.xpForLevel(level + 1)} " + tr("ke", "to") + " Lv ${level + 1}", style = MaterialTheme.typography.bodySmall, color = KQ.TextDim)
                             }
                             Spacer(Modifier.height(8.dp))
                             XpBar(Levels.progressInLevel(p.xp))
@@ -137,7 +138,7 @@ fun HomeScreen(
         continueTarget?.let { (track, lesson) ->
             item {
                 Column(Modifier.padding(horizontal = 20.dp)) {
-                    SectionLabel("Lanjutkan misi")
+                    SectionLabel(tr("Lanjutkan misi", "Continue quest"))
                     Spacer(Modifier.height(8.dp))
                     Row(
                         Modifier
@@ -151,10 +152,10 @@ fun HomeScreen(
                         Column(Modifier.weight(1f)) {
                             Text(track.title, style = MaterialTheme.typography.labelLarge, color = Color.White.copy(alpha = 0.85f))
                             Text(lesson.title, style = MaterialTheme.typography.titleLarge, color = Color.White)
-                            Text("${lesson.minutes} menit · ${lesson.challenges.size} tantangan", style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = 0.8f))
+                            Text(tr("${lesson.minutes} menit · ${lesson.challenges.size} tantangan", "${lesson.minutes} min · ${lesson.challenges.size} challenges"), style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = 0.8f))
                         }
                         Box(Modifier.size(52.dp).clip(CircleShape).background(Color.White), contentAlignment = Alignment.Center) {
-                            Icon(Icons.Filled.PlayArrow, contentDescription = "Mulai", tint = Color.Black, modifier = Modifier.size(30.dp))
+                            Icon(Icons.Filled.PlayArrow, contentDescription = tr("Mulai", "Start"), tint = Color.Black, modifier = Modifier.size(30.dp))
                         }
                     }
                 }
@@ -177,7 +178,7 @@ fun HomeScreen(
                 Column(Modifier.weight(1f)) {
                     Text("${tier.emoji} ${p.kingdom.name.uppercase()}", style = pixelText(14.sp, Pal.c('y')))
                     Text(
-                        if (event != null) "${event.name} Ketuk untuk bertahan!" else "${tier.name} · ${KingdomRules.population(p.kingdom)} warga · ${KingdomRules.incomePerHour(p.kingdom)} koin/jam",
+                        if (event != null) "${event.name} " + tr("Ketuk untuk bertahan!", "Tap to defend!") else tr("${tier.name} · ${KingdomRules.population(p.kingdom)} warga · ${KingdomRules.incomePerHour(p.kingdom)} koin/jam", "${tier.name} · ${KingdomRules.population(p.kingdom)} people · ${KingdomRules.incomePerHour(p.kingdom)} coins/h"),
                         style = pixelText(11.sp),
                     )
                 }
@@ -186,7 +187,7 @@ fun HomeScreen(
             }
         }
 
-        item { SectionLabel("Jalur belajar", modifier = Modifier.padding(horizontal = 20.dp)) }
+        item { SectionLabel(tr("Jalur belajar", "Learning tracks"), modifier = Modifier.padding(horizontal = 20.dp)) }
         itemsIndexed(controller.tracks, key = { _, t -> t.id.name }) { index, track ->
             val state = remember { MutableTransitionState(false).apply { targetState = true } }
             AnimatedVisibility(
@@ -209,7 +210,7 @@ fun HomeScreen(
 
         item {
             Column {
-                SectionLabel("Lab visual", modifier = Modifier.padding(horizontal = 20.dp))
+                SectionLabel(tr("Lab visual", "Visual labs"), modifier = Modifier.padding(horizontal = 20.dp))
                 Spacer(Modifier.height(8.dp))
                 LazyRow(contentPadding = PaddingValues(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     items(VisualKind.entries) { kind ->
@@ -254,7 +255,7 @@ private fun DailyGoal(todayXp: Int, goal: Int) {
             .padding(14.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(if (reached) "🎯 Target harian tercapai!" else "🎯 Target harian", style = MaterialTheme.typography.titleSmall, color = if (reached) KQ.Neon else KQ.Text, modifier = Modifier.weight(1f))
+            Text(if (reached) tr("🎯 Target harian tercapai!", "🎯 Daily goal reached!") else tr("🎯 Target harian", "🎯 Daily goal"), style = MaterialTheme.typography.titleSmall, color = if (reached) KQ.Neon else KQ.Text, modifier = Modifier.weight(1f))
             Text("$todayXp / $goal XP", style = MaterialTheme.typography.labelLarge.copy(fontFamily = Mono), color = KQ.Gold)
         }
         Spacer(Modifier.height(8.dp))

@@ -19,7 +19,11 @@ class MainActivity : ComponentActivity() {
         )
         super.onCreate(savedInstanceState)
         val store = DataStoreProgressStore(applicationContext)
-        setContent { KodeQuestApp(store, audio) }
+        // Optional extras, used by the CI smoke test to open a screen directly:
+        //   adb shell am start -n com.kodequest.app/.MainActivity --es route lesson/c-hello --es lang en
+        val route = intent?.getStringExtra("route")
+        val lang = intent?.getStringExtra("lang")
+        setContent { KodeQuestApp(store, audio, startRoute = route, startLang = lang) }
     }
 
     override fun onPause() {

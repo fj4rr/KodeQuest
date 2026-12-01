@@ -1,5 +1,6 @@
 package com.kodequest.app.ui.screens
 
+import com.kodequest.app.data.tr
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -70,7 +71,7 @@ fun TrackScreen(controller: AppController, trackId: TrackId, onBack: () -> Unit,
                     .background(trackGradient(trackId))
                     .padding(start = 8.dp, end = 20.dp, top = 8.dp, bottom = 20.dp),
             ) {
-                IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Kembali", tint = Color.White) }
+                IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, tr("Kembali", "Back"), tint = Color.White) }
                 Column(Modifier.padding(start = 12.dp)) {
                     Text(track.title, style = MaterialTheme.typography.headlineMedium, color = Color.White)
                     Text(track.tagline, style = MaterialTheme.typography.titleSmall, color = Color.White.copy(alpha = 0.85f))
@@ -81,7 +82,7 @@ fun TrackScreen(controller: AppController, trackId: TrackId, onBack: () -> Unit,
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         XpBar(done.toFloat() / track.lessons.size, Modifier.weight(1f), color = Color.White, height = 8.dp)
                         Spacer(Modifier.width(10.dp))
-                        Text("$done/${track.lessons.size} selesai", style = MaterialTheme.typography.labelLarge, color = Color.White)
+                        Text(tr("$done/${track.lessons.size} selesai", "$done/${track.lessons.size} done"), style = MaterialTheme.typography.labelLarge, color = Color.White)
                     }
                 }
             }
@@ -112,7 +113,7 @@ fun TrackScreen(controller: AppController, trackId: TrackId, onBack: () -> Unit,
         }
         item {
             Column(Modifier.padding(24.dp)) {
-                SectionLabel("Sumber terbuka jalur ini")
+                SectionLabel(tr("Sumber terbuka jalur ini", "Open sources for this track"))
                 track.sources.forEach {
                     Text("• ${it.title} (${it.license})", style = MaterialTheme.typography.bodySmall, color = KQ.TextDim, modifier = Modifier.padding(top = 4.dp))
                 }

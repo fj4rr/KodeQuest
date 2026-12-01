@@ -1,5 +1,6 @@
 package com.kodequest.app.ui.screens
 
+import com.kodequest.app.data.tr
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -75,7 +76,7 @@ fun ProfileScreen(controller: AppController) {
                 Column {
                     Text(Levels.rank(level), style = MaterialTheme.typography.headlineSmall, color = KQ.Text)
                     CountUpText(p.xp, MaterialTheme.typography.titleMedium.copy(fontFamily = Mono), KQ.Gold, suffix = " XP total")
-                    Text("${p.completed.size}/${Catalog.totalLessons} pelajaran · ${p.correctAnswers} jawaban benar", style = MaterialTheme.typography.bodySmall, color = KQ.TextDim)
+                    Text(tr("${p.completed.size}/${Catalog.totalLessons} pelajaran · ${p.correctAnswers} jawaban benar", "${p.completed.size}/${Catalog.totalLessons} lessons · ${p.correctAnswers} correct answers"), style = MaterialTheme.typography.bodySmall, color = KQ.TextDim)
                 }
             }
         }
@@ -87,14 +88,14 @@ fun ProfileScreen(controller: AppController) {
                         Text(" ${Streaks.displayStreak(p, today)}", style = MaterialTheme.typography.titleLarge, color = KQ.Flame)
                     }
                 }
-                Stat("Rekor", Modifier.weight(1f)) { Text("${p.longestStreak} hari", style = MaterialTheme.typography.titleLarge, color = KQ.Text) }
-                Stat("Sempurna", Modifier.weight(1f)) { Text("${p.perfectRuns}×", style = MaterialTheme.typography.titleLarge, color = KQ.Neon) }
+                Stat(tr("Rekor", "Best"), Modifier.weight(1f)) { Text(tr("${p.longestStreak} hari", "${p.longestStreak} days"), style = MaterialTheme.typography.titleLarge, color = KQ.Text) }
+                Stat(tr("Sempurna", "Perfect"), Modifier.weight(1f)) { Text("${p.perfectRuns}×", style = MaterialTheme.typography.titleLarge, color = KQ.Neon) }
             }
         }
         item(span = { GridItemSpan(3) }) { WeekChart(p.dailyXp, today, p.dailyGoal) }
         item(span = { GridItemSpan(3) }) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                SectionLabel("Progres per jalur")
+                SectionLabel(tr("Progres per jalur", "Progress per track"))
                 controller.tracks.forEach { t ->
                     val done = t.lessons.count { it.id in p.completed }
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -124,9 +125,28 @@ fun ProfileScreen(controller: AppController) {
         }
         item(span = { GridItemSpan(3) }) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                SectionLabel("Target harian")
+                SectionLabel("🌐 Bahasa / Language")
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf(30 to "Santai", 50 to "Normal", 100 to "Serius", 200 to "Hardcore").forEach { (goal, label) ->
+                    com.kodequest.app.data.Lang.entries.forEach { l ->
+                        val sel = com.kodequest.app.data.I18n.lang == l
+                        Text(
+                            "${l.flag}  ${l.label}",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = if (sel) KQ.Bg else KQ.Text,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier
+                                .weight(1f)
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(if (sel) KQ.Neon else KQ.Surface)
+                                .clickable { controller.setLanguage(l) }
+                                .padding(vertical = 12.dp),
+                        )
+                    }
+                }
+                Spacer(Modifier.height(4.dp))
+                SectionLabel(tr("Target harian", "Daily goal"))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(30 to tr("Santai", "Chill"), 50 to "Normal", 100 to tr("Serius", "Serious"), 200 to "Hardcore").forEach { (goal, label) ->
                         val sel = p.dailyGoal == goal
                         Column(
                             Modifier
@@ -142,7 +162,7 @@ fun ProfileScreen(controller: AppController) {
                         }
                     }
                 }
-                TextButton(onClick = { confirmReset = true }) { Text("Reset progres", color = KQ.Danger) }
+                TextButton(onClick = { confirmReset = true }) { Text(tr("Reset progres", "Reset progress"), color = KQ.Danger) }
             }
         }
     }
@@ -150,10 +170,10 @@ fun ProfileScreen(controller: AppController) {
     if (confirmReset) {
         AlertDialog(
             onDismissRequest = { confirmReset = false },
-            title = { Text("Reset semua progres?") },
-            text = { Text("XP, streak, badge, dan pelajaran yang selesai akan dihapus. Tidak bisa dibatalkan.") },
+            title = { Text(tr("Reset semua progres?", "Reset all progress?")) },
+            text = { Text(tr("XP, streak, badge, dan pelajaran yang selesai akan dihapus. Tidak bisa dibatalkan.", "XP, streaks, badges, and finished lessons will be wiped. No undo.")) },
             confirmButton = { TextButton(onClick = { controller.resetProgress(); confirmReset = false }) { Text("Reset", color = KQ.Danger) } },
-            dismissButton = { TextButton(onClick = { confirmReset = false }) { Text("Batal") } },
+            dismissButton = { TextButton(onClick = { confirmReset = false }) { Text(tr("Batal", "Cancel")) } },
         )
     }
 }
@@ -171,7 +191,7 @@ private fun WeekChart(dailyXp: Map<Long, Int>, today: Long, goal: Int) {
     val days = (6 downTo 0).map { today - it }
     val max = maxOf(goal, days.maxOf { dailyXp[it] ?: 0 }, 1)
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(KQ.Surface).padding(16.dp)) {
-        SectionLabel("XP 7 hari terakhir")
+        SectionLabel(tr("XP 7 hari terakhir", "XP, last 7 days"))
         Spacer(Modifier.height(12.dp))
         Row(Modifier.fillMaxWidth().height(110.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Bottom) {
             days.forEach { d ->
@@ -187,7 +207,7 @@ private fun WeekChart(dailyXp: Map<Long, Int>, today: Long, goal: Int) {
                             .background(if (xp >= goal) KQ.Neon else if (xp > 0) KQ.Cyan.copy(alpha = 0.7f) else KQ.SurfaceHigh),
                     )
                     Text(
-                        LocalDate.ofEpochDay(d).dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.forLanguageTag("id")).take(3),
+                        LocalDate.ofEpochDay(d).dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.forLanguageTag(com.kodequest.app.data.I18n.lang.code)).take(3),
                         style = MaterialTheme.typography.labelSmall,
                         color = if (d == today) KQ.Neon else KQ.TextDim,
                     )

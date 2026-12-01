@@ -1,5 +1,6 @@
 package com.kodequest.app.ui.viz
 
+import com.kodequest.app.data.tr
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -75,14 +76,14 @@ fun CodeTrace(lines: List<String>, active: Int, modifier: Modifier = Modifier, a
 fun Stepper(step: Int, total: Int, onStep: (Int) -> Unit, color: Color = KQ.Neon) {
     Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         val colors = IconButtonDefaults.filledIconButtonColors(containerColor = KQ.SurfaceHigh, contentColor = KQ.Text)
-        FilledIconButton(onClick = { onStep(0) }, colors = colors) { Icon(Icons.Filled.Replay, "Ulang") }
-        FilledIconButton(onClick = { onStep((step - 1).coerceAtLeast(0)) }, enabled = step > 0, colors = colors) { Icon(Icons.AutoMirrored.Filled.NavigateBefore, "Mundur") }
-        Text("Langkah ${step + 1}/$total", style = MaterialTheme.typography.labelLarge, color = KQ.TextDim, modifier = Modifier.weight(1f))
+        FilledIconButton(onClick = { onStep(0) }, colors = colors) { Icon(Icons.Filled.Replay, tr("Ulang", "Restart")) }
+        FilledIconButton(onClick = { onStep((step - 1).coerceAtLeast(0)) }, enabled = step > 0, colors = colors) { Icon(Icons.AutoMirrored.Filled.NavigateBefore, tr("Mundur", "Back")) }
+        Text(tr("Langkah", "Step") + " ${step + 1}/$total", style = MaterialTheme.typography.labelLarge, color = KQ.TextDim, modifier = Modifier.weight(1f))
         FilledIconButton(
             onClick = { onStep((step + 1).coerceAtMost(total - 1)) },
             enabled = step < total - 1,
             colors = IconButtonDefaults.filledIconButtonColors(containerColor = color, contentColor = Color.Black),
-        ) { Icon(Icons.AutoMirrored.Filled.NavigateNext, "Maju") }
+        ) { Icon(Icons.AutoMirrored.Filled.NavigateNext, tr("Maju", "Forward")) }
     }
 }
 

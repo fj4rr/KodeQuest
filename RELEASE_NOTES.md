@@ -6,10 +6,12 @@
 
 ## What's in it
 
+- 🌐 English and Indonesian, switch any time in the Progress tab
+
 - 4 learning tracks: C, Python, Rust, Assembly & Reverse Engineering (24 lessons, 126 challenges, embedded YouTube videos)
 - Game stuff: XP, levels, streaks, badges, daily goals
 - 6 interactive labs (pointers, Rust ownership, x86 CPU sim, buffer overflow, and more)
 - Blue team & red team notes in every lesson
 - Pixel art Kingdom Mode: earn coins by studying, build 11 kinds of buildings, fight dragons and monsters by answering questions, chat with 10 NPCs, all with chiptune music & sound effects
 
-Heads up: this APK is signed with a debug key (it's for testing, not Play Store ready yet). The in-app text is still in Indonesian for now.
+Heads up: this APK is signed with a debug key (it's for testing, not Play Store ready yet).

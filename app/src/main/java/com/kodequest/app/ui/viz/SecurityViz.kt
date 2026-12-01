@@ -1,5 +1,6 @@
 package com.kodequest.app.ui.viz
 
+import com.kodequest.app.data.tr
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -92,8 +93,7 @@ fun BinaryViz() {
             OpChip("0") { value = 0 }
         }
         Narration(
-            "Ketuk bit untuk membaliknya. Perhatikan: `0xFF` = 255 unsigned tapi **-1** signed (two's complement). " +
-                "Coba `+1` saat nilai 255: hasilnya wrap ke 0, inilah integer overflow. XOR dua kali dengan kunci sama mengembalikan nilai asal.",
+            tr("Ketuk bit untuk membaliknya. Perhatikan: `0xFF` = 255 unsigned tapi **-1** signed (two's complement). Coba `+1` saat nilai 255: hasilnya wrap ke 0, inilah integer overflow. XOR dua kali dengan kunci sama mengembalikan nilai asal.", "Tap a bit to flip it. Notice: `0xFF` = 255 unsigned but **-1** signed (two's complement). Try `+1` at 255: it wraps to 0, that's integer overflow. XOR twice with the same key gets you the original back."),
         )
     }
 }
@@ -160,7 +160,7 @@ fun StackOverflowViz(compact: Boolean) {
         OutlinedTextField(
             value = input,
             onValueChange = { input = it.take(48) },
-            label = { Text("Input penyerang (${input.length} byte)") },
+            label = { Text(tr("Input penyerang (${input.length} byte)", "Attacker input (${input.length} bytes)")) },
             singleLine = true,
             textStyle = CodeStyle,
             modifier = Modifier.fillMaxWidth(),
@@ -174,11 +174,11 @@ fun StackOverflowViz(compact: Boolean) {
             Switch(canary, { canary = it }, colors = SwitchDefaults.colors(checkedTrackColor = KQ.Gold))
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Pakai fungsi berbatas (snprintf)", style = MaterialTheme.typography.bodyMedium, color = KQ.Text, modifier = Modifier.weight(1f))
+            Text(tr("Pakai fungsi berbatas (snprintf)", "Use a bounded function (snprintf)"), style = MaterialTheme.typography.bodyMedium, color = KQ.Text, modifier = Modifier.weight(1f))
             Switch(safeFgets, { safeFgets = it }, colors = SwitchDefaults.colors(checkedTrackColor = KQ.Neon))
         }
 
-        SectionLabel("Stack frame vuln() · alamat rendah → tinggi")
+        SectionLabel(tr("Stack frame vuln() · alamat rendah → tinggi", "Stack frame vuln() · low → high address"))
         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(KQ.CodeBg).padding(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             layout.chunked(8).forEachIndexed { row, regions ->
                 val region = regions.first()
@@ -213,17 +213,16 @@ fun StackOverflowViz(compact: Boolean) {
         }
 
         val (status, color) = when {
-            canaryBroken -> "🛡️ Canary berubah → `*** stack smashing detected ***`. Program dihentikan sebelum `ret`, exploit gagal (tapi tetap crash = DoS)." to KQ.Gold
-            retChanged -> "💥 Return address tertimpa! Saat `ret`, CPU lompat ke **0x%X**. Dengan nilai pilihan penyerang, alur program bisa dibajak.".format(newRet) to KQ.Danger
-            overwritten > 16 -> "⚠️ Saved RBP mulai tertimpa. Sedikit lagi mencapai return address." to KQ.Flame
-            else -> "✅ Input muat di buffer (${overwritten} byte termasuk '\\0'). Aman." to KQ.Neon
+            canaryBroken -> tr("🛡️ Canary berubah → `*** stack smashing detected ***`. Program dihentikan sebelum `ret`, exploit gagal (tapi tetap crash = DoS).", "🛡️ Canary changed → `*** stack smashing detected ***`. The program is killed before `ret`, exploit fails (but it still crashes = DoS).") to KQ.Gold
+            retChanged -> tr("💥 Return address tertimpa! Saat `ret`, CPU lompat ke **0x%X**. Dengan nilai pilihan penyerang, alur program bisa dibajak.", "💥 Return address overwritten! On `ret`, the CPU jumps to **0x%X**. With a value the attacker picks, they can hijack the program.").format(newRet) to KQ.Danger
+            overwritten > 16 -> tr("⚠️ Saved RBP mulai tertimpa. Sedikit lagi mencapai return address.", "⚠️ Saved RBP is getting overwritten. Almost at the return address.") to KQ.Flame
+            else -> tr("✅ Input muat di buffer (${overwritten} byte termasuk '\\0'). Aman.", "✅ Input fits in the buffer (${overwritten} bytes incl. '\\0'). Safe.") to KQ.Neon
         }
         Narration(status, color)
         if (!compact) {
             Spacer(Modifier.height(4.dp))
             Narration(
-                "Mitigasi berlapis: fungsi berbatas, stack canary, NX (stack tidak bisa dieksekusi), ASLR (alamat acak), dan bahasa memory-safe seperti Rust. " +
-                    "Byte pertama canary sengaja `00` agar fungsi string berhenti dan sulit membocorkannya.",
+                tr("Mitigasi berlapis: fungsi berbatas, stack canary, NX (stack tidak bisa dieksekusi), ASLR (alamat acak), dan bahasa memory-safe seperti Rust. Byte pertama canary sengaja `00` agar fungsi string berhenti dan sulit membocorkannya.", "Layered mitigations: bounded functions, stack canaries, NX (non-executable stack), ASLR (random addresses), and memory-safe languages like Rust. The canary's first byte is `00` on purpose so string functions stop there and it's hard to leak."),
                 KQ.Blue,
             )
         }
