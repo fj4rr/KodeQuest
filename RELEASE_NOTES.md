@@ -1,3 +1,8 @@
+## New in v0.5.0
+
+- 🎬 Fixed videos showing a black box: the in-app player now sends a proper origin, which YouTube requires
+- If a video still can't play in the app, you get an **Open in YouTube** button that opens the YouTube app (or your browser)
+
 ## How to install
 
 1. Grab **KodeQuest-*.apk** from the *Assets* section below.

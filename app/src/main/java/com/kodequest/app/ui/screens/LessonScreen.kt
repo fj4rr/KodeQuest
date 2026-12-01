@@ -66,6 +66,7 @@ import com.kodequest.app.data.Video
 import com.kodequest.app.data.VisualKind
 import com.kodequest.app.data.content.Catalog
 import com.kodequest.app.platform.YouTubePlayer
+import com.kodequest.app.platform.rememberOpenYouTube
 import com.kodequest.app.ui.AppController
 import com.kodequest.app.ui.components.CodeBlock
 import com.kodequest.app.ui.components.RichText
@@ -240,10 +241,11 @@ private fun SourcesFooter(sources: List<SourceRef>) {
 
 @Composable
 private fun VideoTab(videos: List<Video>, controller: AppController) {
-    val uri = LocalUriHandler.current
+    val openYouTube = rememberOpenYouTube()
     LazyColumn(contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
         items(videos, key = { it.youtubeId }) { v ->
             var playing by remember { mutableStateOf(false) }
+            var failed by remember { mutableStateOf(false) }
             Column(
                 Modifier
                     .fillMaxWidth()
@@ -251,8 +253,29 @@ private fun VideoTab(videos: List<Video>, controller: AppController) {
                     .background(KQ.Surface),
             ) {
                 Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f)) {
-                    if (playing) {
-                        YouTubePlayer(v.youtubeId, Modifier.fillMaxSize())
+                    if (failed) {
+                        Column(
+                            Modifier.fillMaxSize().background(Color(0xFF14101C)).padding(16.dp),
+                            verticalArrangement = Arrangement.Center,
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
+                            Text(
+                                tr("Video ini tidak bisa diputar di dalam aplikasi.", "This video can't play inside the app."),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = KQ.Text,
+                            )
+                            Spacer(Modifier.height(12.dp))
+                            Button(
+                                onClick = { openYouTube(v.youtubeId) },
+                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFF0033), contentColor = Color.White),
+                            ) {
+                                Icon(Icons.Filled.PlayArrow, null, modifier = Modifier.size(20.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Text(tr("Buka di YouTube", "Open in YouTube"))
+                            }
+                        }
+                    } else if (playing) {
+                        YouTubePlayer(v.youtubeId, Modifier.fillMaxSize(), onFailed = { failed = true })
                     } else {
                         Box(
                             Modifier
@@ -275,7 +298,7 @@ private fun VideoTab(videos: List<Video>, controller: AppController) {
                         Text(v.title, style = MaterialTheme.typography.titleSmall, color = KQ.Text)
                         Text(v.channel, style = MaterialTheme.typography.bodySmall, color = KQ.TextDim)
                     }
-                    IconButton(onClick = { runCatching { uri.openUri("https://www.youtube.com/watch?v=${v.youtubeId}") } }) {
+                    IconButton(onClick = { openYouTube(v.youtubeId) }) {
                         Icon(Icons.AutoMirrored.Filled.OpenInNew, tr("Buka di YouTube", "Open in YouTube"), tint = KQ.TextDim)
                     }
                 }
