@@ -17,14 +17,14 @@ It's signed with a debug key, so Play Protect might side-eye it a bit. That's fi
 
 | Track | Lessons | Challenges | Videos |
 |---|---|---|---|
-| C | 7 (hello → types → control flow → functions → arrays/strings → pointers → heap) | 38 | 3 |
-| Python | 6 (basics → types → control flow → collections → functions/exceptions → Python for security) | 32 | 2 |
-| Rust | 5 (hello → types & control → ownership → borrowing → enum/Option/Result) | 25 | 4 |
+| C | 7 (hello → types → control flow → functions → arrays/strings → pointers → heap) | 38 | 2 |
+| Python | 6 (basics → types → control flow → collections → functions/exceptions → Python for security) | 32 | 1 |
+| Rust | 5 (hello → types & control → ownership → borrowing → enum/Option/Result) | 25 | 2 |
 | Assembly & RE | 6 (binary/hex → registers → flags & jumps → stack/calling convention → RE toolkit → crackmes & YARA) | 31 | 4 |
 
 Challenge types: multiple choice, true/false, guess-the-output (you type it), fill in the code, and drag-the-lines-into-order (Parsons puzzles).
 
-Reading material is adapted from open-source stuff (properly credited, see licenses below), and the YouTube videos play right inside the app.
+Reading material is adapted from open-source stuff (properly credited, see licenses below), and short YouTube videos play right inside the app (with fullscreen).
 
 ### Interactive labs (the fun part)
 

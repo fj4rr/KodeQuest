@@ -306,7 +306,7 @@ private fun VideoTab(videos: List<Video>, controller: AppController) {
         }
         item {
             Text(
-                tr("Video disematkan dari YouTube dan tetap milik kreatornya. Jika pemutar tidak berjalan, ketuk ikon ↗ untuk membuka di aplikasi YouTube.", "Videos are embedded from YouTube and belong to their creators. If the player doesn't work, tap ↗ to open it in the YouTube app."),
+                tr("Ketuk ⛶ di pojok kanan bawah pemutar untuk layar penuh (Back untuk keluar). Video disematkan dari YouTube dan tetap milik kreatornya. Jika pemutar tidak berjalan, ketuk ikon ↗ untuk membuka di aplikasi YouTube.", "Tap ⛶ in the bottom-right corner of the player for fullscreen (Back to exit). Videos are embedded from YouTube and belong to their creators. If the player doesn't work, tap ↗ to open it in the YouTube app."),
                 style = MaterialTheme.typography.bodySmall,
                 color = KQ.TextDim,
             )

@@ -41,7 +41,6 @@ val CTrackEn = Track(
                 tip("Always use `-Wall -Wextra`. Compiler warnings are your best friend for catching bugs early.")
                 info("Build stages: preprocessor → compiler (outputs assembly) → assembler (.o object file) → linker (executable). Try `gcc -S hello.c` to see the assembly!")
                 video("U3aXWizDbQ4", "C in 100 Seconds", "Fireship")
-                video("KJgsSFOSQv0", "C Programming Tutorial for Beginners", "freeCodeCamp.org")
 
                 mcq("Which function runs first in a C program?", listOf("start()", "main()", "init()", "printf()"), 1, "The C runtime calls `main` after setting things up.")
                 tf("C is an interpreted language like Python.", false, "C gets compiled to machine code before it runs.")

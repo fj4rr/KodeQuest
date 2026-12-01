@@ -37,7 +37,6 @@ val PythonTrackEn = Track(
                 """)
                 tip("Type `python3` in a terminal to open the REPL, then try `import this` to read *The Zen of Python*.")
                 video("x7X9w_GIm1s", "Python in 100 Seconds", "Fireship")
-                video("rfscVS0vtbw", "Learn Python - Full Course for Beginners", "freeCodeCamp.org")
 
                 mcq("What defines a code block in Python?", listOf("Curly braces", "Indentation", "Semicolons", "The end keyword"), 1, "Python uses indentation.")
                 output("What does it print?", """

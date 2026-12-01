@@ -38,7 +38,6 @@ val RustTrackEn = Track(
                 tip("`cargo clippy` gives style and bug suggestions, `cargo fmt` tidies your code. Get used to both.")
                 fun_("Rust's mascot is a crab called **Ferris**. Rust fans call themselves *Rustaceans*.")
                 video("5C_HPTJg5ek", "Rust in 100 Seconds", "Fireship")
-                video("MsocPEZBd-M", "Rust Programming Course for Beginners", "freeCodeCamp.org")
 
                 mcq("Which keyword makes a variable changeable?", listOf("var", "mut", "mutable", "let!"), 1, "`let mut x`.")
                 tf("Rust variables are immutable by default.", true, "You have to write `mut` to change them.")
@@ -247,7 +246,6 @@ val RustTrackEn = Track(
                     }
                 """)
                 warn("`.unwrap()` panics on failure. Fine for prototypes, avoid it in production code that handles untrusted input.")
-                video("BpPEoZW5IiY", "Learn Rust Programming - Complete Course", "freeCodeCamp.org")
 
                 mcq("What replaces null in Rust?", listOf("nil", "Option<T>", "Result<T>", "void"), 1, "`Option` = Some(T) or None.")
                 tf("A Rust match must handle every possibility.", true, "Exhaustiveness checking.")

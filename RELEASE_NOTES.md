@@ -1,4 +1,9 @@
-## New in v0.5.0
+## New in v0.6.0
+
+- ⛶ Fullscreen videos: tap the fullscreen button in the player, it flips to landscape (Back to exit)
+- Dropped the 3–4 hour full courses from the first lessons, so stage 1 only has short videos now
+
+## v0.5.0
 
 - 🎬 Fixed videos showing a black box: the in-app player now sends a proper origin, which YouTube requires
 - If a video still can't play in the app, you get an **Open in YouTube** button that opens the YouTube app (or your browser)

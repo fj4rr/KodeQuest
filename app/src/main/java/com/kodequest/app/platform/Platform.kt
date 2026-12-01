@@ -1,6 +1,15 @@
 package com.kodequest.app.platform
 
+import android.app.Activity
 import android.content.ActivityNotFoundException
+import android.content.ContextWrapper
+import android.content.pm.ActivityInfo
+import android.view.View
+import android.view.ViewGroup
+import android.widget.FrameLayout
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -19,6 +28,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.PlayerConstants
 import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.YouTubePlayer as YtPlayer
 import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.listeners.AbstractYouTubePlayerListener
+import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.listeners.FullscreenListener
 import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.options.IFramePlayerOptions
 import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.views.YouTubePlayerView
 import kotlinx.coroutines.delay
@@ -43,12 +53,14 @@ fun YouTubePlayer(videoId: String, modifier: Modifier = Modifier, onFailed: () -
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val failed by rememberUpdatedState(onFailed)
     val ready = remember(videoId) { mutableStateOf(false) }
+    val fullscreen = remember(videoId) { FullscreenHost(context.findActivity()) }
     val playerView = remember(videoId) {
         YouTubePlayerView(context).apply {
             enableAutomaticInitialization = false
+            addFullscreenListener(fullscreen)
             val options = IFramePlayerOptions.Builder(context)
                 .controls(1)
-                .fullscreen(0)
+                .fullscreen(if (fullscreen.activity != null) 1 else 0)
                 .rel(0)
                 .origin("https://${context.packageName}")
                 .build()
@@ -72,11 +84,68 @@ fun YouTubePlayer(videoId: String, modifier: Modifier = Modifier, onFailed: () -
     DisposableEffect(playerView, lifecycle) {
         lifecycle.addObserver(playerView)
         onDispose {
+            fullscreen.exit()
             lifecycle.removeObserver(playerView)
             playerView.release()
         }
     }
+    BackHandler(enabled = fullscreen.active.value) { fullscreen.exit() }
     AndroidView(factory = { playerView }, modifier = modifier)
+}
+
+/**
+ * Shows the player's fullscreen view on top of the whole activity, in landscape with the system bars
+ * hidden, and puts everything back when fullscreen ends (YouTube's own button, Back, or leaving the screen).
+ */
+private class FullscreenHost(val activity: Activity?) : FullscreenListener {
+    val active = mutableStateOf(false)
+    private var view: View? = null
+    private var exitCallback: (() -> Unit)? = null
+    private var savedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+
+    override fun onEnterFullscreen(fullscreenView: View, exitFullscreen: () -> Unit) {
+        val act = activity ?: return exitFullscreen()
+        val root = act.findViewById<ViewGroup>(android.R.id.content) ?: return exitFullscreen()
+        (fullscreenView.parent as? ViewGroup)?.removeView(fullscreenView)
+        fullscreenView.setBackgroundColor(android.graphics.Color.BLACK)
+        root.addView(fullscreenView, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        view = fullscreenView
+        exitCallback = exitFullscreen
+        savedOrientation = act.requestedOrientation
+        act.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+        WindowCompat.getInsetsController(act.window, act.window.decorView).apply {
+            systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            hide(WindowInsetsCompat.Type.systemBars())
+        }
+        active.value = true
+    }
+
+    override fun onExitFullscreen() = restore()
+
+    /** Leave fullscreen from our side (Back, or the player going away). */
+    fun exit() {
+        val cb = exitCallback ?: return
+        exitCallback = null
+        runCatching { cb() }
+        restore()
+    }
+
+    private fun restore() {
+        val act = activity ?: return
+        view?.let { v -> (v.parent as? ViewGroup)?.removeView(v) }
+        view = null
+        exitCallback = null
+        if (!active.value) return
+        act.requestedOrientation = savedOrientation
+        WindowCompat.getInsetsController(act.window, act.window.decorView).show(WindowInsetsCompat.Type.systemBars())
+        active.value = false
+    }
+}
+
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
 }
 
 /** Returns a function that opens a video in the YouTube app, or in the browser if the app isn't installed. */

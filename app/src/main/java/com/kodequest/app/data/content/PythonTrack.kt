@@ -36,7 +36,6 @@ val PythonTrack = Track(
                 """)
                 tip("Ketik `python3` di terminal untuk membuka REPL, lalu coba `import this` untuk membaca *The Zen of Python*.")
                 video("x7X9w_GIm1s", "Python in 100 Seconds", "Fireship")
-                video("rfscVS0vtbw", "Learn Python - Full Course for Beginners", "freeCodeCamp.org")
 
                 mcq("Apa yang menentukan blok kode di Python?", listOf("Kurung kurawal", "Indentasi", "Titik koma", "Kata kunci end"), 1, "Python memakai indentasi.")
                 output("Apa output-nya?", """

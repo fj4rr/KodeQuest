@@ -40,7 +40,6 @@ val CTrack = Track(
                 tip("Selalu pakai `-Wall -Wextra`. Peringatan compiler adalah teman terbaikmu untuk menemukan bug lebih awal.")
                 info("Tahapan build: preprocessor → compiler (menghasilkan assembly) → assembler (object file .o) → linker (executable). Coba `gcc -S hello.c` untuk melihat assembly-nya!")
                 video("U3aXWizDbQ4", "C in 100 Seconds", "Fireship")
-                video("KJgsSFOSQv0", "C Programming Tutorial for Beginners", "freeCodeCamp.org")
 
                 mcq("Fungsi apa yang pertama kali dijalankan pada program C?", listOf("start()", "main()", "init()", "printf()"), 1, "Runtime C memanggil `main` setelah inisialisasi.")
                 tf("C adalah bahasa interpretasi seperti Python.", false, "C dikompilasi menjadi kode mesin sebelum dijalankan.")

@@ -37,7 +37,6 @@ val RustTrack = Track(
                 tip("`cargo clippy` memberi saran gaya dan bug, `cargo fmt` merapikan kode. Biasakan keduanya.")
                 fun_("Maskot Rust adalah kepiting bernama **Ferris**. Penggemar Rust disebut *Rustacean*.")
                 video("5C_HPTJg5ek", "Rust in 100 Seconds", "Fireship")
-                video("MsocPEZBd-M", "Rust Programming Course for Beginners", "freeCodeCamp.org")
 
                 mcq("Kata kunci agar variabel bisa diubah?", listOf("var", "mut", "mutable", "let!"), 1, "`let mut x`.")
                 tf("Variabel Rust immutable secara default.", true, "Harus menulis `mut` agar bisa diubah.")
@@ -246,7 +245,6 @@ val RustTrack = Track(
                     }
                 """)
                 warn("`.unwrap()` akan panic jika gagal. Bagus untuk prototipe, hindari di kode produksi yang memproses input tak tepercaya.")
-                video("BpPEoZW5IiY", "Learn Rust Programming - Complete Course", "freeCodeCamp.org")
 
                 mcq("Apa pengganti null di Rust?", listOf("nil", "Option<T>", "Result<T>", "void"), 1, "`Option` = Some(T) atau None.")
                 tf("match di Rust harus menangani semua kemungkinan.", true, "Exhaustiveness checking.")
