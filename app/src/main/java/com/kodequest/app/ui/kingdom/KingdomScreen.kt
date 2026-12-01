@@ -230,7 +230,7 @@ fun KingdomScreen(controller: AppController, onBattle: () -> Unit) {
     }
 
     if (renaming) {
-        var name by remember { mutableStateOf(k.name) }
+        var name by remember { mutableStateOf(k.displayName) }
         AlertDialog(
             onDismissRequest = { renaming = false },
             title = { Text(tr("Nama wilayahmu", "Name your land")) },
@@ -247,7 +247,7 @@ private fun Hud(p: Progress, tierEmoji: String, tierName: String, onRename: () -
     Column(Modifier.fillMaxWidth().background(Pal.c('n')).padding(12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f).clickable(onClick = onRename)) {
-                Text("$tierEmoji ${k.name.uppercase()} ✎", style = pixelText(16.sp, Pal.c('y')))
+                Text("$tierEmoji ${k.displayName.uppercase()} ✎", style = pixelText(16.sp, Pal.c('y')))
                 Text(tierName.uppercase(), style = pixelText(11.sp, Pal.c('C')))
             }
             Text(if (p.soundOn) "🔊" else "🔇", modifier = Modifier.clickable(onClick = onToggleSound).padding(6.dp), fontSize = 20.sp)

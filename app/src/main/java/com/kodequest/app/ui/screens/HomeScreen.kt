@@ -176,7 +176,7 @@ fun HomeScreen(
                 PixelImage(if (event != null) enemySprite(event) else if (p.kingdom.level("castle") > 0) Sprites.CASTLE else Sprites.HUT, pixel = 3.dp)
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
-                    Text("${tier.emoji} ${p.kingdom.name.uppercase()}", style = pixelText(14.sp, Pal.c('y')))
+                    Text("${tier.emoji} ${p.kingdom.displayName.uppercase()}", style = pixelText(14.sp, Pal.c('y')))
                     Text(
                         if (event != null) "${event.name} " + tr("Ketuk untuk bertahan!", "Tap to defend!") else tr("${tier.name} · ${KingdomRules.population(p.kingdom)} warga · ${KingdomRules.incomePerHour(p.kingdom)} koin/jam", "${tier.name} · ${KingdomRules.population(p.kingdom)} people · ${KingdomRules.incomePerHour(p.kingdom)} coins/h"),
                         style = pixelText(11.sp),

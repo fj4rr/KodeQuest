@@ -153,7 +153,7 @@ object Dialogs {
         val next = KingdomRules.nextTier(tier)
         val out = mutableListOf<DialogLine>()
         if (k.buildings.isEmpty()) {
-            out += DialogLine(tr("Selamat datang, Paduka! Saya Mpu Logika, penasihatmu. Ini ${k.name}, masih sebuah ${tier.name}.", "Welcome, Your Majesty! I'm Sage Logika, your advisor. This is ${k.name}, still just a ${tier.name}."))
+            out += DialogLine(tr("Selamat datang, Paduka! Saya Mpu Logika, penasihatmu. Ini ${k.displayName}, masih sebuah ${tier.name}.", "Welcome, Your Majesty! I'm Sage Logika, your advisor. This is ${k.displayName}, still just a ${tier.name}."))
             out += DialogLine(tr("Setiap soal yang kau jawab dan materi yang kau selesaikan memberi KOIN. Pakai koin untuk membangun rumah, ladang, dan jalan.", "Every question you answer and lesson you finish gives you COINS. Spend them on houses, farms, and roads."))
             out += DialogLine(tr("Semakin banyak XP, desamu naik tahap: Desa → Kota Kecil → Kota → Kerajaan → Kekaisaran.", "The more XP you get, the bigger your land grows: Village → Small Town → Town → Kingdom → Empire."))
             out += DialogLine(tr("Hati-hati: kadang musuh datang, bahkan naga! Kalahkan mereka dengan menjawab soal. Sekarang, mulailah dengan membangun Rumah Warga.", "Watch out: enemies show up sometimes, even dragons! Beat them by answering questions. Now, start by building a Villager House."))

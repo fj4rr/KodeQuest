@@ -179,7 +179,7 @@ private fun PathNode(lesson: Lesson, index: Int, state: NodeState, stars: Int, c
                 textAlign = TextAlign.Center,
                 modifier = Modifier.width(150.dp),
             )
-            Text("${lesson.minutes} mnt", style = MaterialTheme.typography.labelSmall.copy(fontFamily = Mono), color = KQ.TextDim)
+            Text("${lesson.minutes} " + tr("mnt", "min"), style = MaterialTheme.typography.labelSmall.copy(fontFamily = Mono), color = KQ.TextDim)
         }
     }
 }

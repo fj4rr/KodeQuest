@@ -68,6 +68,9 @@ data class KingdomState(
     val totalCoinsEarned: Int = 0,
 ) {
     fun level(id: String): Int = buildings[id] ?: 0
+
+    /** Name to show: the default name follows the app language, a custom name stays as typed. */
+    val displayName: String get() = if (name == "Desa Kode") tr("Desa Kode", "Code Village") else name
 }
 
 /** Abstraksi penyimpanan, supaya UI & logika tidak bergantung ke Android. */

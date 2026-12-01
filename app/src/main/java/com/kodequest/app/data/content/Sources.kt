@@ -11,7 +11,7 @@ object Sources {
     val PY_TUTORIAL = SourceRef(
         "The Python Tutorial (docs.python.org)",
         "https://docs.python.org/3/tutorial/",
-        "PSF License / Zero-Clause BSD (contoh kode)",
+        "PSF License / Zero-Clause BSD (code examples)",
     )
     val THINK_PYTHON = SourceRef(
         "Think Python 3e — Allen B. Downey",
