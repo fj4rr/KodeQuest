@@ -1,15 +1,15 @@
-## Cara pasang
+## How to install
 
-1. Unduh **KodeQuest-*.apk** di bagian *Assets* di bawah.
-2. Buka file APK di HP Android (minimal Android 8.0).
-3. Jika diminta, izinkan "Instal aplikasi dari sumber tidak dikenal".
+1. Grab **KodeQuest-*.apk** from the *Assets* section below.
+2. Open it on your Android phone (Android 8.0 or newer).
+3. If your phone complains, allow "install unknown apps". It's fine, promise 😅
 
-## Isi
+## What's in it
 
-- 4 jalur belajar: C, Python, Rust, Assembly & Reverse Engineering (24 pelajaran, 126 tantangan, video YouTube)
-- Gamifikasi: XP, level, streak, badge, target harian
-- 6 lab visual interaktif (pointer, ownership, CPU x86, buffer overflow, dll)
-- Catatan Blue Team & Red Team di setiap pelajaran
-- Mode Kerajaan pixel art: koin dari belajar, 11 bangunan, event naga & monster yang dilawan dengan menjawab soal, 10 NPC dengan dialog, musik & efek suara chiptune
+- 4 learning tracks: C, Python, Rust, Assembly & Reverse Engineering (24 lessons, 126 challenges, embedded YouTube videos)
+- Game stuff: XP, levels, streaks, badges, daily goals
+- 6 interactive labs (pointers, Rust ownership, x86 CPU sim, buffer overflow, and more)
+- Blue team & red team notes in every lesson
+- Pixel art Kingdom Mode: earn coins by studying, build 11 kinds of buildings, fight dragons and monsters by answering questions, chat with 10 NPCs, all with chiptune music & sound effects
 
-APK ini ditandatangani dengan kunci debug (untuk uji coba, belum untuk Play Store).
+Heads up: this APK is signed with a debug key (it's for testing, not Play Store ready yet). The in-app text is still in Indonesian for now.
