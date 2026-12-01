@@ -6,6 +6,8 @@ import com.kodequest.app.data.Track
 import com.kodequest.app.data.VisualKind
 import com.kodequest.app.game.Badge
 import com.kodequest.app.game.Badges
+import com.kodequest.app.game.BattleOutcome
+import com.kodequest.app.game.KingdomRules
 import com.kodequest.app.game.Rewards
 import com.kodequest.app.game.SessionResult
 import com.kodequest.app.game.XpRules
@@ -22,6 +24,7 @@ import java.time.LocalDate
 sealed interface GameEvent {
     data class BadgeUnlocked(val badge: Badge) : GameEvent
     data class XpGained(val amount: Int, val reason: String) : GameEvent
+    data class Info(val icon: String, val title: String, val subtitle: String) : GameEvent
 }
 
 /** State + aksi utama aplikasi. Tidak bergantung ke Android sehingga mudah dites. */
@@ -30,7 +33,9 @@ class AppController(
     val tracks: List<Track>,
     private val scope: CoroutineScope,
     private val today: () -> Long = { LocalDate.now().toEpochDay() },
+    private val now: () -> Long = { System.currentTimeMillis() },
 ) {
+    fun nowMillis(): Long = now()
     val progress: StateFlow<Progress> = store.progress.stateIn(scope, SharingStarted.Eagerly, Progress())
     val events = MutableSharedFlow<GameEvent>(extraBufferCapacity = 8)
 
@@ -54,12 +59,12 @@ class AppController(
             var newBadges: List<Badge> = emptyList()
             store.update { p ->
                 if (alreadyDone(p)) return@update p
-                val withXp = Rewards.addXp(mutate(p), amount, today())
+                val withXp = KingdomRules.addCoins(Rewards.addXp(mutate(p), amount, today()), KingdomRules.COIN_SMALL_ACTION)
                 val (next, b) = Badges.evaluate(withXp, tracks)
                 newBadges = b
                 next
             }
-            events.tryEmit(GameEvent.XpGained(amount, reason))
+            events.tryEmit(GameEvent.XpGained(amount, "$reason · +${KingdomRules.COIN_SMALL_ACTION} koin"))
             newBadges.forEach { events.tryEmit(GameEvent.BadgeUnlocked(it)) }
         }
     }
@@ -81,6 +86,69 @@ class AppController(
         mutate = { it.copy(videosWatched = it.videosWatched + videoId) },
         alreadyDone = { videoId in it.videosWatched },
     )
+
+    // ------------------------------------------------------------ kerajaan
+
+    private suspend fun updateWithBadges(transform: (Progress) -> Progress) {
+        var newBadges: List<Badge> = emptyList()
+        store.update { p ->
+            val (next, b) = Badges.evaluate(transform(p), tracks)
+            newBadges = b
+            next
+        }
+        newBadges.forEach { events.tryEmit(GameEvent.BadgeUnlocked(it)) }
+    }
+
+    /** Dipanggil saat layar kerajaan dibuka: mulai jam produksi & munculkan event harian. */
+    fun enterKingdom() = scope.launch {
+        val before = store.progress.first().kingdom.activeEvent
+        updateWithBadges { p ->
+            val started = if (p.kingdom.lastCollectAt < 0) p.copy(kingdom = p.kingdom.copy(lastCollectAt = now())) else p
+            KingdomRules.maybeSpawnEvent(started, today())
+        }
+        val after = store.progress.first().kingdom.activeEvent
+        if (before == null && after != null) {
+            val t = KingdomRules.eventType(after)
+            events.tryEmit(GameEvent.Info(t.emoji, t.name, "Buka kerajaanmu dan pertahankan warga!"))
+        }
+    }
+
+    fun upgradeBuilding(id: String) = scope.launch {
+        val before = store.progress.first()
+        updateWithBadges { KingdomRules.upgrade(it, id) }
+        val after = store.progress.first()
+        if (after.kingdom.level(id) > before.kingdom.level(id)) {
+            val b = KingdomRules.building(id)
+            events.tryEmit(GameEvent.Info(b.emoji, "${b.name} Lv ${after.kingdom.level(id)}", b.effect))
+        }
+    }
+
+    suspend fun collectIncome(): Int {
+        var amount = 0
+        updateWithBadges { p ->
+            val (next, a) = KingdomRules.collect(p, now())
+            amount = a
+            next
+        }
+        return amount
+    }
+
+    suspend fun resolveBattle(won: Boolean): BattleOutcome {
+        var outcome: BattleOutcome? = null
+        updateWithBadges { p ->
+            val (next, o) = KingdomRules.resolveBattle(p, won, today())
+            outcome = o
+            next
+        }
+        return outcome ?: BattleOutcome(false, 0, 0, "")
+    }
+
+    fun renameKingdom(name: String) = scope.launch {
+        val clean = name.trim().take(24)
+        if (clean.isNotEmpty()) store.update { it.copy(kingdom = it.kingdom.copy(name = clean)) }
+    }
+
+    fun setAudio(sound: Boolean, music: Boolean) = scope.launch { store.update { it.copy(soundOn = sound, musicOn = music) } }
 
     fun setDailyGoal(goal: Int) = scope.launch { store.update { it.copy(dailyGoal = goal) } }
 

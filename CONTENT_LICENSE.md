@@ -27,3 +27,9 @@ Video YouTube **tidak** didistribusikan bersama aplikasi; aplikasi hanya menyema
 YouTube dengan ID video. Hak cipta video tetap pada kreatornya.
 
 Kode aplikasi (Kotlin) berlisensi MIT, lihat `LICENSE`.
+
+## Grafis & audio
+
+- Sprite pixel art di `ui/pixel/Sprites.kt` dibuat orisinal untuk KodeQuest, memakai palet
+  Sweetie 16 karya GrafxKid (palet bebas dipakai). Dirilis bersama kode di bawah MIT.
+- Musik dan efek suara disintesis oleh `audio/Chiptune.kt`; melodi adalah komposisi orisinal. MIT.

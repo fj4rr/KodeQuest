@@ -111,6 +111,13 @@ object Badges {
         Badge("lab_rat", "Lab Rat", "Buka semua lab visualisasi", "🧪") { p, _ -> p.labsOpened.size >= 6 },
         Badge("cinephile", "Sinefil", "Tonton 5 video materi", "🎬") { p, _ -> p.videosWatched.size >= 5 },
         Badge("xp_1000", "Seribu XP", "Kumpulkan 1000 XP", "🏆") { p, _ -> p.xp >= 1000 },
+        Badge("first_build", "Peletak Batu Pertama", "Bangun bangunan pertamamu", "🧱") { p, _ -> p.kingdom.buildings.values.any { it > 0 } },
+        Badge("architect", "Arsitek", "Total 15 level bangunan", "📐") { p, _ -> p.kingdom.buildings.values.sum() >= 15 },
+        Badge("defender", "Pembela Desa", "Menangkan 3 event", "⚔️") { p, _ -> p.kingdom.eventsWon >= 3 },
+        Badge("dragon_slayer", "Pembasmi Naga", "Kalahkan seekor naga", "🐉") { p, _ -> p.kingdom.dragonsSlain >= 1 },
+        Badge("town", "Wali Kota", "Kembangkan desamu menjadi Kota Kecil", "🏘️") { p, _ -> KingdomRules.tierFor(p.xp).index >= 2 },
+        Badge("ruler", "Sang Penguasa", "Capai tahap Kerajaan", "👑") { p, _ -> KingdomRules.tierFor(p.xp).index >= 4 },
+        Badge("rich", "Saudagar", "Kumpulkan total 2000 koin", "💰") { p, _ -> p.kingdom.totalCoinsEarned >= 2000 },
     )
 
     fun byId(id: String): Badge? = all.firstOrNull { it.id == id }
@@ -135,6 +142,7 @@ data class SessionResult(
     val levelBefore: Int,
     val levelAfter: Int,
     val newBadges: List<Badge>,
+    val coinsEarned: Int = 0,
 )
 
 object Rewards {
@@ -173,10 +181,12 @@ object Rewards {
             next = next.copy(completed = next.completed + (lessonId to best))
         }
         if (perfect) next = next.copy(perfectRuns = next.perfectRuns + 1)
+        val coins = KingdomRules.lessonCoins(p.kingdom, correct, passed, perfect, replay = lessonId in p.completed)
+        next = KingdomRules.addCoins(next, coins)
         val (withBadges, badges) = Badges.evaluate(next, tracks)
         return withBadges to SessionResult(
             lessonId, correct, total, xp, stars, passed, firstClear,
-            levelBefore, Levels.levelFor(withBadges.xp), badges,
+            levelBefore, Levels.levelFor(withBadges.xp), badges, coins,
         )
     }
 }

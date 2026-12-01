@@ -46,7 +46,15 @@ import androidx.compose.ui.unit.dp
 import com.kodequest.app.data.TrackId
 import com.kodequest.app.data.VisualKind
 import com.kodequest.app.data.content.Catalog
+import com.kodequest.app.game.KingdomRules
 import com.kodequest.app.game.Levels
+import com.kodequest.app.ui.kingdom.enemySprite
+import com.kodequest.app.ui.kingdom.pixelPanel
+import com.kodequest.app.ui.kingdom.pixelText
+import com.kodequest.app.ui.pixel.Pal
+import com.kodequest.app.ui.pixel.PixelImage
+import com.kodequest.app.ui.pixel.Sprites
+import androidx.compose.ui.unit.sp
 import com.kodequest.app.game.Streaks
 import com.kodequest.app.ui.AppController
 import com.kodequest.app.ui.components.BinaryRain
@@ -66,6 +74,7 @@ fun HomeScreen(
     onOpenTrack: (TrackId) -> Unit,
     onOpenLesson: (String) -> Unit,
     onOpenLab: (VisualKind) -> Unit,
+    onOpenKingdom: () -> Unit = {},
 ) {
     val p by controller.progress.collectAsState()
     val today = controller.todayEpochDay()
@@ -149,6 +158,31 @@ fun HomeScreen(
                         }
                     }
                 }
+            }
+        }
+
+        item {
+            val tier = KingdomRules.tierFor(p.xp)
+            val event = p.kingdom.activeEvent?.let { KingdomRules.eventType(it) }
+            Row(
+                Modifier
+                    .padding(horizontal = 20.dp)
+                    .fillMaxWidth()
+                    .clickable(onClick = onOpenKingdom)
+                    .pixelPanel(if (event != null) Pal.c('r') else Pal.c('n')),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                PixelImage(if (event != null) enemySprite(event) else if (p.kingdom.level("castle") > 0) Sprites.CASTLE else Sprites.HUT, pixel = 3.dp)
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text("${tier.emoji} ${p.kingdom.name.uppercase()}", style = pixelText(14.sp, Pal.c('y')))
+                    Text(
+                        if (event != null) "${event.name} Ketuk untuk bertahan!" else "${tier.name} · ${KingdomRules.population(p.kingdom)} warga · ${KingdomRules.incomePerHour(p.kingdom)} koin/jam",
+                        style = pixelText(11.sp),
+                    )
+                }
+                PixelImage(Sprites.COIN, pixel = 3.dp)
+                Text(" ${p.coins}", style = pixelText(14.sp, Pal.c('y')))
             }
         }
 

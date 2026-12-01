@@ -25,6 +25,11 @@ data class Progress(
     val labsOpened: Set<String> = emptySet(),
     val videosWatched: Set<String> = emptySet(),
     val dailyGoal: Int = 50,
+    /** Koin untuk membangun kerajaan. */
+    val coins: Int = 0,
+    val kingdom: KingdomState = KingdomState(),
+    val soundOn: Boolean = true,
+    val musicOn: Boolean = true,
 ) {
     fun toJson(): String = json.encodeToString(serializer(), this)
 
@@ -33,6 +38,34 @@ data class Progress(
         fun fromJson(text: String?): Progress =
             if (text.isNullOrBlank()) Progress() else runCatching { json.decodeFromString(serializer(), text) }.getOrDefault(Progress())
     }
+}
+
+/** Event yang sedang berlangsung di kerajaan (misalnya naga menyerang). */
+@Serializable
+data class ActiveEvent(
+    val type: String,
+    val seed: Long,
+    val isBoss: Boolean = false,
+)
+
+/** State game simulasi kerajaan. */
+@Serializable
+data class KingdomState(
+    val name: String = "Desa Kode",
+    /** buildingId -> level (0 = belum dibangun) */
+    val buildings: Map<String, Int> = emptyMap(),
+    /** waktu (epoch millis) terakhir pajak/hasil panen dikumpulkan; -1 = belum mulai */
+    val lastCollectAt: Long = -1,
+    val activeEvent: ActiveEvent? = null,
+    val lastEventDay: Long = -1,
+    /** tier tertinggi yang boss-nya sudah dikalahkan/dimunculkan */
+    val bossTierSpawned: Int = 0,
+    val eventsWon: Int = 0,
+    val eventsLost: Int = 0,
+    val dragonsSlain: Int = 0,
+    val totalCoinsEarned: Int = 0,
+) {
+    fun level(id: String): Int = buildings[id] ?: 0
 }
 
 /** Abstraksi penyimpanan, supaya UI & logika tidak bergantung ke Android. */

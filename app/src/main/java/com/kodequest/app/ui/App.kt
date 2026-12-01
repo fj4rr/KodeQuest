@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Castle
 import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Info
@@ -35,6 +36,10 @@ import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.staticCompositionLocalOf
+import com.kodequest.app.audio.GameAudio
+import com.kodequest.app.audio.NoAudio
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -53,6 +58,8 @@ import com.kodequest.app.data.VisualKind
 import com.kodequest.app.data.content.Catalog
 import com.kodequest.app.platform.PlatformBackHandler
 import com.kodequest.app.ui.screens.AboutScreen
+import com.kodequest.app.ui.kingdom.BattleScreen
+import com.kodequest.app.ui.kingdom.KingdomScreen
 import com.kodequest.app.ui.screens.ChallengeScreen
 import com.kodequest.app.ui.screens.HomeScreen
 import com.kodequest.app.ui.screens.LabScreen
@@ -69,6 +76,8 @@ sealed interface Route {
     val key: String
     data object Home : Route { override val key = "home" }
     data object Labs : Route { override val key = "labs" }
+    data object Kingdom : Route { override val key = "kingdom" }
+    data object Battle : Route { override val key = "battle" }
     data object Profile : Route { override val key = "profile" }
     data object About : Route { override val key = "about" }
     data class TrackR(val id: TrackId) : Route { override val key = "track/${id.name}" }
@@ -81,6 +90,8 @@ sealed interface Route {
             val arg = key.substringAfter('/', "")
             return when (key.substringBefore('/')) {
                 "labs" -> Labs
+                "kingdom" -> Kingdom
+                "battle" -> Battle
                 "profile" -> Profile
                 "about" -> About
                 "track" -> TrackR(TrackId.valueOf(arg))
@@ -108,16 +119,23 @@ class Navigator(initial: List<String>) {
 
 private val tabs = listOf(
     Triple(Route.Home, "Beranda", Icons.Filled.Home),
+    Triple(Route.Kingdom, "Kerajaan", Icons.Filled.Castle),
     Triple(Route.Labs, "Lab", Icons.Filled.Science),
     Triple(Route.Profile, "Prestasi", Icons.Filled.EmojiEvents),
     Triple(Route.About, "Sumber", Icons.Filled.Info),
 )
 
+/** Audio game yang bisa diakses dari layar mana pun. */
+val LocalGameAudio = staticCompositionLocalOf<GameAudio> { NoAudio }
+
 @Composable
-fun KodeQuestApp(store: ProgressStore) {
+fun KodeQuestApp(store: ProgressStore, audio: GameAudio = NoAudio) {
     KodeQuestTheme {
+      CompositionLocalProvider(LocalGameAudio provides audio) {
         val scope = rememberCoroutineScope()
         val controller = remember(store) { AppController(store, Catalog.tracks, scope) }
+        val settings by controller.progress.collectAsState()
+        LaunchedEffect(settings.soundOn, settings.musicOn) { audio.setEnabled(settings.soundOn, settings.musicOn) }
         var savedStack by rememberSaveable { mutableStateOf(listOf(Route.Home.key)) }
         val nav = remember { Navigator(savedStack) }
         LaunchedEffect(nav.stack) { savedStack = nav.stack }
@@ -147,7 +165,15 @@ fun KodeQuestApp(store: ProgressStore) {
                     modifier = Modifier.padding(padding),
                 ) { key ->
                     when (val r = Route.parse(key)) {
-                        Route.Home -> HomeScreen(controller, onOpenTrack = { nav.push(Route.TrackR(it)) }, onOpenLesson = { nav.push(Route.LessonR(it)) }, onOpenLab = { nav.push(Route.LabR(it)) })
+                        Route.Home -> HomeScreen(
+                            controller,
+                            onOpenTrack = { nav.push(Route.TrackR(it)) },
+                            onOpenLesson = { nav.push(Route.LessonR(it)) },
+                            onOpenLab = { nav.push(Route.LabR(it)) },
+                            onOpenKingdom = { nav.switchTab(Route.Kingdom) },
+                        )
+                        Route.Kingdom -> KingdomScreen(controller, onBattle = { nav.push(Route.Battle) })
+                        Route.Battle -> BattleScreen(controller, onExit = { nav.pop() })
                         Route.Labs -> LabsScreen(controller) { nav.push(Route.LabR(it)) }
                         Route.Profile -> ProfileScreen(controller)
                         Route.About -> AboutScreen()
@@ -169,6 +195,7 @@ fun KodeQuestApp(store: ProgressStore) {
             }
             EventToasts(controller, Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 8.dp))
         }
+      }
     }
 }
 
@@ -214,6 +241,7 @@ private fun EventToasts(controller: AppController, modifier: Modifier) {
         val (icon, title, subtitle, color) = when (e) {
             is GameEvent.BadgeUnlocked -> Quad(e.badge.icon, "Badge terbuka: ${e.badge.title}", e.badge.description, KQ.Gold)
             is GameEvent.XpGained -> Quad("⚡", "+${e.amount} XP", e.reason, KQ.Neon)
+            is GameEvent.Info -> Quad(e.icon, e.title, e.subtitle, KQ.Cyan)
             null -> Quad("", "", "", KQ.Neon)
         }
         Row(

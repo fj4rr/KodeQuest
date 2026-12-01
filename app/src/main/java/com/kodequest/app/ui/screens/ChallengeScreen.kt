@@ -89,7 +89,7 @@ import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
 /** Jawaban sementara yang sedang disusun user untuk satu tantangan. */
-private data class Draft(
+internal data class Draft(
     val choice: Int? = null,
     val text: String = "",
     val arranged: List<String> = emptyList(),
@@ -97,7 +97,7 @@ private data class Draft(
 
 fun normalizeAnswer(s: String): String = s.lowercase().filterNot { it.isWhitespace() }.trimEnd('.')
 
-private fun isCorrect(c: Challenge, d: Draft): Boolean = when (c) {
+internal fun isCorrect(c: Challenge, d: Draft): Boolean = when (c) {
     is Challenge.MultipleChoice -> d.choice == c.correct
     is Challenge.TrueFalse -> d.choice == (if (c.answer) 0 else 1)
     is Challenge.FillBlank -> d.choice == c.correct
@@ -105,13 +105,13 @@ private fun isCorrect(c: Challenge, d: Draft): Boolean = when (c) {
     is Challenge.Arrange -> d.arranged == c.lines
 }
 
-private fun isReady(c: Challenge, d: Draft): Boolean = when (c) {
+internal fun isReady(c: Challenge, d: Draft): Boolean = when (c) {
     is Challenge.TypeAnswer -> d.text.isNotBlank()
     is Challenge.Arrange -> d.arranged.size == c.lines.size
     else -> d.choice != null
 }
 
-private fun correctAnswerText(c: Challenge): String = when (c) {
+internal fun correctAnswerText(c: Challenge): String = when (c) {
     is Challenge.MultipleChoice -> c.options[c.correct]
     is Challenge.TrueFalse -> if (c.answer) "Benar" else "Salah"
     is Challenge.FillBlank -> c.options[c.correct]
@@ -136,6 +136,7 @@ fun ChallengeScreen(controller: AppController, lessonId: String, onExit: () -> U
     var lastGain by remember { mutableIntStateOf(0) }
     var result by remember { mutableStateOf<SessionResult?>(null) }
     val shake = rememberShake()
+    val audio = com.kodequest.app.ui.LocalGameAudio.current
 
     result?.let { r ->
         val nextLesson = track.lessons.getOrNull(track.lessons.indexOf(lesson) + 1)
@@ -225,6 +226,7 @@ fun ChallengeScreen(controller: AppController, lessonId: String, onExit: () -> U
                         val ok = isCorrect(current, draft)
                         lastCorrect = ok
                         checked = true
+                        audio.play(if (ok) com.kodequest.app.audio.Sfx.CORRECT else com.kodequest.app.audio.Sfx.WRONG)
                         if (ok) {
                             combo += 1
                             correctCount += 1
@@ -270,7 +272,7 @@ fun ChallengeScreen(controller: AppController, lessonId: String, onExit: () -> U
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ChallengeInput(c: Challenge, draft: Draft, enabled: Boolean, color: Color, langHint: String, onChange: (Draft) -> Unit) {
+internal fun ChallengeInput(c: Challenge, draft: Draft, enabled: Boolean, color: Color, langHint: String, onChange: (Draft) -> Unit) {
     val lang = when (langHint) { "python" -> "python"; "rust" -> "rust"; "asm" -> "asm"; else -> "c" }
     when (c) {
         is Challenge.MultipleChoice -> {
@@ -381,7 +383,15 @@ private fun CodeLine(prefix: String, line: String, enabled: Boolean, onClick: ()
 @Composable
 private fun ResultView(r: SessionResult, color: Color, onRetry: () -> Unit, onExit: () -> Unit, onNext: (() -> Unit)?) {
     var starsShown by remember { mutableIntStateOf(0) }
+    val audio = com.kodequest.app.ui.LocalGameAudio.current
     LaunchedEffect(r) {
+        audio.play(
+            when {
+                r.levelAfter > r.levelBefore -> com.kodequest.app.audio.Sfx.LEVEL_UP
+                r.passed -> com.kodequest.app.audio.Sfx.VICTORY
+                else -> com.kodequest.app.audio.Sfx.DEFEAT
+            },
+        )
         for (s in 1..r.stars) { kotlinx.coroutines.delay(350); starsShown = s }
     }
     val pulse = rememberPulse(0.97f, 1.03f, 1200)
@@ -409,6 +419,7 @@ private fun ResultView(r: SessionResult, color: Color, onRetry: () -> Unit, onEx
             }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 StatTile("XP", Modifier.weight(1f)) { CountUpText(r.earnedXp, MaterialTheme.typography.headlineSmall.copy(fontFamily = Mono), KQ.Gold, prefix = "+", durationMs = 1400) }
+                StatTile("Koin", Modifier.weight(1f)) { CountUpText(r.coinsEarned, MaterialTheme.typography.headlineSmall.copy(fontFamily = Mono), KQ.Gold, prefix = "🪙", durationMs = 1400) }
                 StatTile("Akurasi", Modifier.weight(1f)) {
                     CountUpText(if (r.total == 0) 0 else r.correct * 100 / r.total, MaterialTheme.typography.headlineSmall.copy(fontFamily = Mono), KQ.Neon, suffix = "%", durationMs = 1400)
                 }

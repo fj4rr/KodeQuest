@@ -26,6 +26,18 @@ Tipe tantangan: pilihan ganda, benar/salah, tebak output (ketik), lengkapi kode,
 **Gamifikasi:** XP per jawaban + bonus combo, bonus lulus & sempurna, level dengan pangkat (Newbie → Cyber Sage),
 streak harian, target XP harian, grafik 7 hari, 16 badge, bintang 1–3 per pelajaran, pelajaran terbuka berurutan.
 
+## Mode Kerajaan 🏰 (v0.2)
+
+Belajar sambil membangun kerajaan bergaya **pixel art**:
+
+- **Koin** dari setiap jawaban benar (+2), lulus pelajaran (+15), sempurna (+10), membuka lab/video/catatan cyber (+3), serta pajak & panen otomatis per jam (maks 12 jam, tinggal ketuk *Kumpulkan*).
+- **Tahap wilayah mengikuti level XP:** Desa Kecil (Lv1) → Desa (Lv3) → Kota Kecil (Lv5) → Kota (Lv8) → Kerajaan (Lv12) → Kekaisaran (Lv16). Setiap tahap membuka bangunan baru dan batas level yang lebih tinggi.
+- **11 bangunan:** Rumah Warga, Ladang, Jalan, Tembok, Perpustakaan (+% koin belajar), Pasar, Menara Pemanah, Akademi Hacker (+koin per jawaban), Pandai Besi, Istana, Pelabuhan. Semuanya muncul di peta dengan animasi "pop" saat dibangun.
+- **Event harian:** perampok, penyihir teka-teki, **naga merah**, ransomware, golem, kraken, plus boss **Naga Kuno** setiap naik tahap. Lawan dengan menjawab soal dari pelajaran yang sudah kamu selesaikan: jawaban benar = panah ke musuh, salah = desa terkena serangan. Nyawa desa bertambah dari pertahanan.
+- **10 NPC dengan dialog kontekstual** (efek mesin ketik + suara bicara): Penasihat (tutorial), Warga, Petani, Pandai Besi, Bendahara, Penjaga, Pustakawan, Saudagar, Nelayan, Pejabat Istana. Mereka mengomentari keadaan kerajaanmu dan menyelipkan fakta coding.
+- **Audio chiptune abad pertengahan:** musik kerajaan (D Dorian, ala lute + drone bagpipe), musik pertempuran, dan 12 efek suara. Semuanya disintesis di kode (`audio/Chiptune.kt`) lewat AudioTrack, tanpa file audio, jadi bebas masalah lisensi. Bisa dimatikan dari HUD.
+- **Pixel art orisinal** (`ui/pixel/Sprites.kt`), digambar sebagai teks dan memakai satu palet Sweetie 16 agar konsisten. Mudah diganti dengan pack CC0 (misalnya Kenney Tiny Town) bila diinginkan.
+
 ## Arsitektur
 
 ```
@@ -33,6 +45,7 @@ app/src/main/java/com/kodequest/app/
 ├── MainActivity.kt            # entry point Android
 ├── platform/                  # SATU-SATUNYA kode khusus Android
 │   ├── Platform.kt            # BackHandler + pemutar YouTube (android-youtube-player)
+│   ├── AndroidAudio.kt        # pemutar AudioTrack untuk chiptune
 │   └── DataStoreProgressStore.kt
 ├── data/
 │   ├── Model.kt               # Track, Module, Lesson, Block, Challenge, CyberNote
@@ -41,12 +54,17 @@ app/src/main/java/com/kodequest/app/
 │       ├── Dsl.kt  Sources.kt  Catalog.kt
 │       └── CTrack.kt  PythonTrack.kt  RustTrack.kt  AsmTrack.kt
 ├── game/Gamification.kt       # aturan XP, level, streak, badge (pure Kotlin, dites)
+├── game/Kingdom.kt            # ekonomi, bangunan, tahap, event & pertempuran (pure Kotlin, dites)
+├── game/Npc.kt                # NPC & dialog kontekstual
+├── audio/Chiptune.kt          # synthesizer musik & SFX
 ├── viz/X86Emulator.kt         # emulator x86-64 mini (pure Kotlin, dites)
 └── ui/
     ├── App.kt                 # navigasi + bottom bar + toast event
     ├── AppController.kt       # state & aksi (tanpa dependensi Android)
     ├── theme/  components/    # tema neon, code highlighter, XP bar, confetti, binary rain, api streak
     ├── screens/               # Home, Track (peta jalur), Lesson, Challenge, Profile, Labs, About
+    ├── pixel/                 # mesin sprite pixel art + sprite
+    ├── kingdom/               # peta kerajaan, toko, dialog, layar pertempuran
     └── viz/                   # visualisasi interaktif
 ```
 
