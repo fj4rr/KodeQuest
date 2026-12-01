@@ -1,119 +1,139 @@
-# KodeQuest 🧪
+# KodeQuest 🧪🏰
 
-Aplikasi Android untuk belajar **C, Python, Rust, dan Assembly x86-64 / Reverse Engineering** dengan gaya game:
-XP, level, streak harian, badge, combo, bintang, confetti, plus lab visual interaktif.
-Setiap pelajaran punya bonus **aplikasi di cybersecurity** (🛡️ Blue Team dan ⚔️ Red Team).
+So basically this is an Android app for learning **C, Python, Rust, and x86-64 Assembly / Reverse Engineering**, except it's a game. You get XP, levels, streaks, badges, combos, stars, confetti. Then on top of that you're also running a tiny pixel-art kingdom that only grows if you actually study. No studying = sad village. Your call.
 
-## Isi versi 0.1 (MVP)
+Every lesson also has a little **cybersecurity bonus** section (🛡️ blue team + ⚔️ red team), just as extra flavor.
 
-| Jalur | Pelajaran | Tantangan | Video |
+## 📲 Just want the APK?
+
+Grab it here: **[Latest release](https://github.com/fj4rr/KodeQuest/releases/latest)**
+
+Download `KodeQuest-vX.Y.Z.apk` on your phone, allow "install from unknown sources", done. Needs Android 8.0+.
+It's signed with a debug key, so Play Protect might side-eye it a bit. That's fine, it's not malware, I promise 😅
+
+## What's inside
+
+### The learning stuff
+
+| Track | Lessons | Challenges | Videos |
 |---|---|---|---|
-| Bahasa C | 7 (hello → tipe → kontrol → fungsi → array/string → pointer → heap) | 38 | 3 |
-| Python | 6 (dasar → tipe → kontrol → koleksi → fungsi/exception → Python untuk keamanan) | 32 | 2 |
-| Rust | 5 (hello → tipe & kontrol → ownership → borrowing → enum/Option/Result) | 25 | 4 |
-| Assembly & RE | 6 (biner/hex → register → flag & jump → stack/calling convention → toolkit RE → crackme & YARA) | 31 | 4 |
+| C | 7 (hello → types → control flow → functions → arrays/strings → pointers → heap) | 38 | 3 |
+| Python | 6 (basics → types → control flow → collections → functions/exceptions → Python for security) | 32 | 2 |
+| Rust | 5 (hello → types & control → ownership → borrowing → enum/Option/Result) | 25 | 4 |
+| Assembly & RE | 6 (binary/hex → registers → flags & jumps → stack/calling convention → RE toolkit → crackmes & YARA) | 31 | 4 |
 
-Tipe tantangan: pilihan ganda, benar/salah, tebak output (ketik), lengkapi kode, dan susun baris kode (Parsons).
+Challenge types: multiple choice, true/false, guess-the-output (you type it), fill in the code, and drag-the-lines-into-order (Parsons puzzles).
 
-**Lab visual (Canvas + animasi Compose):**
-- 🧷 Pointer C: memori, alamat, panah pointer yang berpindah
-- 🐍 Referensi objek Python: aliasing `b = a` vs `copy()`
-- 🦀 Ownership Rust: move, borrow, error E0382, drop
-- 🖥️ Simulator CPU x86-64: editor assembly, step/run, register, flag, stack (emulator ditulis sendiri, 30+ instruksi)
-- 🔢 Bit, byte & hex: two's complement, overflow, XOR
-- 💥 Buffer overflow: lihat input menimpa saved RBP & return address, toggle stack canary dan fungsi berbatas
+Reading material is adapted from open-source stuff (properly credited, see licenses below), and the YouTube videos play right inside the app.
 
-**Gamifikasi:** XP per jawaban + bonus combo, bonus lulus & sempurna, level dengan pangkat (Newbie → Cyber Sage),
-streak harian, target XP harian, grafik 7 hari, 16 badge, bintang 1–3 per pelajaran, pelajaran terbuka berurutan.
+### Interactive labs (the fun part)
 
-## Mode Kerajaan 🏰 (v0.2)
+- 🧷 **C pointers**: see memory, addresses, and pointer arrows moving around
+- 🐍 **Python references**: why `b = a` bites you vs `copy()`
+- 🦀 **Rust ownership**: move, borrow, the infamous E0382, drop
+- 🖥️ **x86-64 CPU simulator**: write asm, step/run it, watch registers, flags and the stack (the emulator is hand-written, 30+ instructions)
+- 🔢 **Bits, bytes & hex**: two's complement, overflow, XOR tricks
+- 💥 **Buffer overflow**: watch your input stomp over saved RBP and the return address, then flip on a stack canary and feel safe again
 
-Belajar sambil membangun kerajaan bergaya **pixel art**:
+### Gamification
 
-- **Koin** dari setiap jawaban benar (+2), lulus pelajaran (+15), sempurna (+10), membuka lab/video/catatan cyber (+3), serta pajak & panen otomatis per jam (maks 12 jam, tinggal ketuk *Kumpulkan*).
-- **Tahap wilayah mengikuti level XP:** Desa Kecil (Lv1) → Desa (Lv3) → Kota Kecil (Lv5) → Kota (Lv8) → Kerajaan (Lv12) → Kekaisaran (Lv16). Setiap tahap membuka bangunan baru dan batas level yang lebih tinggi.
-- **11 bangunan:** Rumah Warga, Ladang, Jalan, Tembok, Perpustakaan (+% koin belajar), Pasar, Menara Pemanah, Akademi Hacker (+koin per jawaban), Pandai Besi, Istana, Pelabuhan. Semuanya muncul di peta dengan animasi "pop" saat dibangun.
-- **Event harian:** perampok, penyihir teka-teki, **naga merah**, ransomware, golem, kraken, plus boss **Naga Kuno** setiap naik tahap. Lawan dengan menjawab soal dari pelajaran yang sudah kamu selesaikan: jawaban benar = panah ke musuh, salah = desa terkena serangan. Nyawa desa bertambah dari pertahanan.
-- **10 NPC dengan dialog kontekstual** (efek mesin ketik + suara bicara): Penasihat (tutorial), Warga, Petani, Pandai Besi, Bendahara, Penjaga, Pustakawan, Saudagar, Nelayan, Pejabat Istana. Mereka mengomentari keadaan kerajaanmu dan menyelipkan fakta coding.
-- **Audio chiptune abad pertengahan:** musik kerajaan (D Dorian, ala lute + drone bagpipe), musik pertempuran, dan 12 efek suara. Semuanya disintesis di kode (`audio/Chiptune.kt`) lewat AudioTrack, tanpa file audio, jadi bebas masalah lisensi. Bisa dimatikan dari HUD.
-- **Pixel art orisinal** (`ui/pixel/Sprites.kt`), digambar sebagai teks dan memakai satu palet Sweetie 16 agar konsisten. Mudah diganti dengan pack CC0 (misalnya Kenney Tiny Town) bila diinginkan.
+XP per answer + combo bonus, pass/perfect bonuses, levels with ranks (Newbie → Cyber Sage), daily streaks, daily XP goal, a 7-day chart, a bunch of badges, 1–3 stars per lesson, and lessons unlock in order so you can't skip ahead (nice try).
 
-## Arsitektur
+## 🏰 Kingdom Mode (v0.2)
+
+Yeah so I merged a ruler sim into it. All pixel art.
+
+- **Coins** from correct answers (+2), finishing lessons (+15), perfect runs (+10), opening labs/videos/cyber notes (+3), plus taxes & harvest that pile up every hour (up to 12h, just tap *Collect*).
+- **Your land grows with your XP level:** Tiny Village (Lv1) → Village (Lv3) → Small Town (Lv5) → Town (Lv8) → Kingdom (Lv12) → Empire (Lv16). Each tier unlocks new buildings and higher upgrade caps.
+- **11 buildings:** houses, farms, roads, walls, library (more study coins), market, archer tower, hacker academy (more coins per answer), blacksmith, castle, harbor. They all show up on the map with a little "pop" when built.
+- **Daily events:** bandits, a riddle wizard, a **red dragon**, ransomware (lol), golems, a kraken, and an **Ancient Dragon** boss every time you level up a tier. You fight by answering questions from lessons you've already done. Right answer = arrow to the face. Wrong answer = your village takes a hit. More defense = more hearts.
+- **10 NPCs who talk to you** (typewriter text + little blip sounds): the Advisor (tutorial guy), villager, farmer, blacksmith, treasurer, guard, librarian, merchant, fisherman, and the royal official. They react to how your kingdom is doing and sneak in coding facts.
+- **Medieval chiptune audio:** kingdom music (D Dorian, lute-ish + bagpipe drone vibes), battle music, and 12 sound effects. All synthesized in code (`audio/Chiptune.kt`) through AudioTrack, zero audio files, so zero license headaches. You can mute it from the HUD.
+- **Original pixel art** (`ui/pixel/Sprites.kt`), literally drawn as text and stuck to one palette (Sweetie 16) so it all looks consistent. Easy to swap for a CC0 pack (like Kenney Tiny Town) if you want.
+
+> Heads up: the in-app text is in Indonesian for now.
+
+## How the code is laid out
 
 ```
 app/src/main/java/com/kodequest/app/
-├── MainActivity.kt            # entry point Android
-├── platform/                  # SATU-SATUNYA kode khusus Android
-│   ├── Platform.kt            # BackHandler + pemutar YouTube (android-youtube-player)
-│   ├── AndroidAudio.kt        # pemutar AudioTrack untuk chiptune
+├── MainActivity.kt            # Android entry point
+├── platform/                  # the ONLY Android-specific code
+│   ├── Platform.kt            # BackHandler + YouTube player (android-youtube-player)
+│   ├── AndroidAudio.kt        # AudioTrack player for the chiptunes
 │   └── DataStoreProgressStore.kt
 ├── data/
 │   ├── Model.kt               # Track, Module, Lesson, Block, Challenge, CyberNote
-│   ├── Progress.kt            # progres pemain (JSON) + interface ProgressStore
-│   └── content/               # materi dalam DSL Kotlin (dicek compiler)
+│   ├── Progress.kt            # player progress (JSON) + ProgressStore interface
+│   └── content/               # lessons written in a Kotlin DSL (compiler-checked!)
 │       ├── Dsl.kt  Sources.kt  Catalog.kt
 │       └── CTrack.kt  PythonTrack.kt  RustTrack.kt  AsmTrack.kt
-├── game/Gamification.kt       # aturan XP, level, streak, badge (pure Kotlin, dites)
-├── game/Kingdom.kt            # ekonomi, bangunan, tahap, event & pertempuran (pure Kotlin, dites)
-├── game/Npc.kt                # NPC & dialog kontekstual
-├── audio/Chiptune.kt          # synthesizer musik & SFX
-├── viz/X86Emulator.kt         # emulator x86-64 mini (pure Kotlin, dites)
+├── game/Gamification.kt       # XP, levels, streaks, badges (pure Kotlin, tested)
+├── game/Kingdom.kt            # economy, buildings, tiers, events & battles (pure Kotlin, tested)
+├── game/Npc.kt                # NPCs & their dialog
+├── audio/Chiptune.kt          # music & SFX synth
+├── viz/X86Emulator.kt         # mini x86-64 emulator (pure Kotlin, tested)
 └── ui/
-    ├── App.kt                 # navigasi + bottom bar + toast event
-    ├── AppController.kt       # state & aksi (tanpa dependensi Android)
-    ├── theme/  components/    # tema neon, code highlighter, XP bar, confetti, binary rain, api streak
-    ├── screens/               # Home, Track (peta jalur), Lesson, Challenge, Profile, Labs, About
-    ├── pixel/                 # mesin sprite pixel art + sprite
-    ├── kingdom/               # peta kerajaan, toko, dialog, layar pertempuran
-    └── viz/                   # visualisasi interaktif
+    ├── App.kt                 # navigation + bottom bar + toasts
+    ├── AppController.kt       # state & actions (no Android deps)
+    ├── theme/  components/    # neon theme, code highlighter, XP bar, confetti, binary rain, streak fire
+    ├── screens/               # Home, Track map, Lesson, Challenge, Profile, Labs, About
+    ├── pixel/                 # pixel art sprite engine + sprites
+    ├── kingdom/               # kingdom map, shop, dialogs, battle screen
+    └── viz/                   # the interactive visualizations
 ```
 
-Prinsip: logika & konten tidak bergantung ke Android, sehingga bisa diuji di JVM biasa dan mudah dipindah ke
-Compose Multiplatform (iOS/desktop) nanti.
+The idea: logic and content don't touch Android at all, so they're testable on plain JVM and could move to Compose Multiplatform (iOS/desktop) someday.
 
-### Menambah materi
+### Adding a lesson
+
+It's pretty chill:
 
 ```kotlin
-lesson("py-new", "Judul", "Ringkasan", minutes = 10) {
-    h("Subjudul"); p("Paragraf dengan **tebal** dan `kode`.")
-    code("python", """print("hai")""")
+lesson("py-new", "Title", "Summary", minutes = 10) {
+    h("Subheading"); p("Paragraph with **bold** and `code`.")
+    code("python", """print("hi")""")
     visual(VisualKind.BINARY)
-    video("ID_YOUTUBE_11", "Judul video", "Channel")
-    mcq("Pertanyaan?", listOf("A", "B"), correct = 1, why = "Penjelasan")
-    output("Apa output-nya?", "print(1+1)", "2", why = "...")
+    video("YOUTUBE_ID_11", "Video title", "Channel")
+    mcq("Question?", listOf("A", "B"), correct = 1, why = "Explanation")
+    output("What does it print?", "print(1+1)", "2", why = "...")
     cyber { blue("..."); red("...") }
     source(Sources.PY_TUTORIAL)
 }
 ```
-`ContentTest` otomatis memastikan setiap pelajaran punya materi, ≥4 tantangan (kuis + praktik), catatan cyber, dan sumber.
 
-## Build
+`ContentTest` yells at you if a lesson is missing material, has fewer than 4 challenges, has no cyber note, or has no source.
 
-Butuh Android Studio (Ladybug atau lebih baru) / JDK 17 + Android SDK 35.
+## Building it yourself
+
+You need Android Studio (Ladybug or newer) or JDK 17 + Android SDK 35.
 
 ```bash
-./gradlew testDebugUnitTest   # unit test
-./gradlew assembleDebug       # APK di app/build/outputs/apk/debug/
+./gradlew testDebugUnitTest   # run the tests
+./gradlew assembleDebug       # APK lands in app/build/outputs/apk/debug/
 ```
 
-Atau push ke GitHub: workflow `.github/workflows/android.yml` otomatis menjalankan test dan mengunggah APK debug sebagai artifact.
+Or don't build anything locally:
+
+- Every push to `main` runs **Build APK** in GitHub Actions and uploads the debug APK as an artifact.
+- Want a proper release? Go to **Actions → Release APK → Run workflow**, type a tag like `v0.3.0`, and it'll test, build, and publish a GitHub Release with the APK attached. Pushing a `v*` tag does the same.
 
 Stack: Kotlin 2.1, AGP 8.7, Jetpack Compose (BOM 2024.12), Material 3, DataStore, kotlinx.serialization, minSdk 26.
 
-## Lisensi
+## Licenses
 
-- Kode: MIT (`LICENSE`)
-- Materi: CC BY-SA 4.0, adaptasi dari sumber terbuka (`CONTENT_LICENSE.md`)
-- Video: disematkan dari YouTube, hak cipta milik kreatornya
+- Code: MIT (`LICENSE`)
+- Lesson content: CC BY-SA 4.0, adapted from open sources (`CONTENT_LICENSE.md`)
+- Sprites & audio: original, MIT
+- Videos: embedded from YouTube, copyright belongs to their creators
 
-## Etika
+## Ethics (please read this one)
 
-Konten red team bersifat edukatif. Praktikkan hanya pada sistem milikmu, lab/CTF resmi
-(picoCTF, TryHackMe, HackTheBox, OverTheWire, pwn.college), atau dengan izin tertulis.
+The red team stuff is for learning. Only try it on your own machines, legit labs/CTFs (picoCTF, TryHackMe, HackTheBox, OverTheWire, pwn.college), or with written permission. Don't be that person.
 
-## Roadmap
+## Stuff I want to add later
 
-- Lebih banyak pelajaran: C (struct lanjutan, file I/O, format string bug), Python (OOP, async, scapy), Rust (trait, generics, concurrency, unsafe), RE (ELF/PE format, anti-debug, unpacking)
-- Code runner online (misalnya Piston API) untuk menjalankan kode sungguhan
-- Spaced repetition untuk soal yang salah, notifikasi pengingat streak
-- Mode gelap/terang, leaderboard, sinkronisasi cloud
+- More lessons: C (advanced structs, file I/O, format string bugs), Python (OOP, async, scapy), Rust (traits, generics, concurrency, unsafe), RE (ELF/PE, anti-debug, unpacking)
+- An online code runner (maybe Piston API) so you can run real code
+- Spaced repetition for questions you got wrong, streak reminder notifications
+- Dark/light mode toggle, leaderboard, cloud sync
