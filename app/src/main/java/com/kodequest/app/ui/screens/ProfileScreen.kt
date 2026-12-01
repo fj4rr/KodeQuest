@@ -81,14 +81,14 @@ fun ProfileScreen(controller: AppController) {
             }
         }
         item(span = { GridItemSpan(3) }) {
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(Modifier.height(androidx.compose.foundation.layout.IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Stat("Streak", Modifier.weight(1f)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         StreakFlame(Streaks.displayStreak(p, today) > 0)
                         Text(" ${Streaks.displayStreak(p, today)}", style = MaterialTheme.typography.titleLarge, color = KQ.Flame)
                     }
                 }
-                Stat(tr("Rekor", "Best"), Modifier.weight(1f)) { Text(tr("${p.longestStreak} hari", "${p.longestStreak} days"), style = MaterialTheme.typography.titleLarge, color = KQ.Text) }
+                Stat(tr("Rekor", "Best"), Modifier.weight(1f)) { Text(tr("${p.longestStreak} hari", if (p.longestStreak == 1) "1 day" else "${p.longestStreak} days"), style = MaterialTheme.typography.titleLarge, color = KQ.Text, maxLines = 1, softWrap = false) }
                 Stat(tr("Sempurna", "Perfect"), Modifier.weight(1f)) { Text("${p.perfectRuns}×", style = MaterialTheme.typography.titleLarge, color = KQ.Neon) }
             }
         }
@@ -183,7 +183,7 @@ fun ProfileScreen(controller: AppController) {
 
 @Composable
 private fun Stat(label: String, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
-    Column(modifier.clip(RoundedCornerShape(16.dp)).background(KQ.Surface).padding(12.dp)) {
+    Column(modifier.fillMaxHeight().clip(RoundedCornerShape(16.dp)).background(KQ.Surface).padding(12.dp)) {
         Text(label, style = MaterialTheme.typography.labelMedium, color = KQ.TextDim)
         content()
     }

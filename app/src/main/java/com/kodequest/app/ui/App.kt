@@ -226,7 +226,7 @@ private fun BottomBar(current: Route, onSelect: (Route) -> Unit) {
                 selected = current == route,
                 onClick = { onSelect(route) },
                 icon = { PixelImage(icon, Modifier.semantics { contentDescription = label }, pixel = 2.dp) },
-                label = { Text(label) },
+                label = { Text(label, maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Clip, style = MaterialTheme.typography.labelSmall) },
                 colors = NavigationBarItemDefaults.colors(
                     selectedIconColor = KQ.Bg,
                     indicatorColor = Pal.c('n'),

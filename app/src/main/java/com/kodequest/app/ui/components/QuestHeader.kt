@@ -44,7 +44,7 @@ fun QuestHeader(modifier: Modifier = Modifier) {
         val t = time.longValue / 1000f
         val px = size.width / WORLD_W
         val worldH = size.height / px
-        val horizon = worldH * 0.58f
+        val horizon = worldH * 0.70f
         fun rect(c: Color, x: Float, y: Float, w: Float, h: Float, a: Float = 1f) =
             drawRect(c, Offset(x * px, y * px), Size(w * px, h * px), alpha = a)
 
@@ -72,10 +72,10 @@ fun QuestHeader(modifier: Modifier = Modifier) {
         rect(Pal.c('G'), 0f, horizon, WORLD_W, 2f, 0.55f)
         rect(Color(0xFF14301F), 0f, horizon + 2f, WORLD_W, worldH - horizon - 2f)
         // Dirt road the knight walks on
-        rect(Pal.c('m'), 0f, horizon + 9f, WORLD_W, 3f, 0.8f)
+        rect(Pal.c('m'), 0f, horizon + 6f, WORLD_W, 3f, 0.8f)
 
         // Castle on the right with a waving banner
-        val cx = 126f
+        val cx = 120f
         drawSpriteAnchored(Sprites.CASTLE, Offset(cx * px, (horizon + 1f) * px), px)
         val poleX = cx + 0.5f; val poleTop = horizon - 22f - 9f
         rect(Pal.c('k'), poleX, poleTop, 1f, 9f)
@@ -86,7 +86,7 @@ fun QuestHeader(modifier: Modifier = Modifier) {
         rect(Pal.c('y'), poleX + 3, poleTop + 1 + sin(t * 5f - 2.4f).coerceIn(-1f, 1f), 1f, 1f)
 
         // Campfire glow by the road
-        val fx = 26f; val fy = horizon + 8f
+        val fx = 70f; val fy = horizon + 5f
         val flicker = 0.25f + 0.1f * sin(t * 13f)
         drawCircle(Pal.c('o'), radius = 9f * px, center = Offset(fx * px, fy * px), alpha = flicker)
         drawSpriteAnchored(Sprites.CAMPFIRE, Offset(fx * px, (fy + 1f) * px), px)
@@ -97,7 +97,7 @@ fun QuestHeader(modifier: Modifier = Modifier) {
         val goingRight = phase < 0.5f
         val kx = if (goingRight) -10f + phase * 2f * (WORLD_W + 20f) else WORLD_W + 10f - (phase - 0.5f) * 2f * (WORLD_W + 20f)
         val bob = if (((t * 6f).toInt() % 2) == 0) 0f else -0.5f
-        drawSpriteAnchored(if (goingRight) knight else knightBack, Offset(kx * px, (horizon + 11f + bob) * px), px)
+        drawSpriteAnchored(if (goingRight) knight else knightBack, Offset(kx * px, (horizon + 8f + bob) * px), px)
 
         // Fireflies
         for (i in 0 until 7) {
@@ -117,7 +117,7 @@ fun QuestHeader(modifier: Modifier = Modifier) {
         }
 
         // Fade into the page so the header blends with the content below
-        drawRect(Brush.verticalGradient(0.55f to Color.Transparent, 1f to KQ.Bg, startY = 0f, endY = size.height))
+        drawRect(Brush.verticalGradient(0.8f to Color.Transparent, 1f to KQ.Bg, startY = 0f, endY = size.height))
     }
 }
 

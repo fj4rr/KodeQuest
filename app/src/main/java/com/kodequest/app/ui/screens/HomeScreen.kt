@@ -96,38 +96,38 @@ fun HomeScreen(
 
     LazyColumn(contentPadding = PaddingValues(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
         item {
-            Box(
-                Modifier
-                    .fillMaxWidth()
-                    .background(KQ.Bg),
-            ) {
-                QuestHeader(Modifier.matchParentSize())
-                Column(Modifier.padding(20.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.fillMaxWidth()) {
+                // Scene banner: the illustration gets its own strip so nothing overlaps the stats below.
+                Box(Modifier.fillMaxWidth().height(150.dp)) {
+                    QuestHeader(Modifier.matchParentSize())
+                    Row(Modifier.padding(start = 20.dp, end = 20.dp, top = 16.dp), verticalAlignment = Alignment.CenterVertically) {
                         PixelImage(Sprites.EMBLEM, pixel = 2.5.dp)
                         Spacer(Modifier.width(10.dp))
-                        Column(Modifier.weight(1f)) {
-                            Text("KodeQuest", style = pixelText(26.sp, Pal.c('y')))
-                            Text(tr("⚔ belajar C · Python · Rust · ASM", "⚔ learn C · Python · Rust · ASM"), style = pixelText(11.sp, Pal.c('s')))
-                        }
-                        Row(
-                            Modifier.clip(RoundedCornerShape(50)).background(KQ.Surface.copy(alpha = 0.8f)).padding(horizontal = 12.dp, vertical = 6.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            StreakFlame(active = streak > 0, size = 22.dp)
-                            Spacer(Modifier.width(6.dp))
-                            CountUpText(streak, MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Black), color = if (streak > 0) KQ.Flame else KQ.TextDim)
+                        Column {
+                            Text("KodeQuest", style = pixelText(24.sp, Pal.c('y')), maxLines = 1)
+                            Text("C · Python · Rust · ASM", style = pixelText(10.sp, Pal.c('s')), maxLines = 1)
                         }
                     }
-                    Spacer(Modifier.height(20.dp))
+                }
+                Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 4.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         LevelRing(level, Levels.progressInLevel(p.xp), size = 72.dp)
                         Spacer(Modifier.width(16.dp))
                         Column(Modifier.weight(1f)) {
-                            Text(Levels.rank(level), style = MaterialTheme.typography.titleLarge, color = KQ.Text)
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(Levels.rank(level), style = MaterialTheme.typography.titleLarge, color = KQ.Text, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Row(
+                                    Modifier.clip(RoundedCornerShape(50)).background(KQ.Surface).padding(horizontal = 10.dp, vertical = 4.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    StreakFlame(active = streak > 0, size = 18.dp)
+                                    Spacer(Modifier.width(4.dp))
+                                    CountUpText(streak, MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Black), color = if (streak > 0) KQ.Flame else KQ.TextDim)
+                                }
+                            }
                             Row(verticalAlignment = Alignment.Bottom) {
                                 CountUpText(p.xp, MaterialTheme.typography.titleMedium.copy(fontFamily = Mono), color = KQ.Gold, suffix = " XP")
-                                Text("  / ${Levels.xpForLevel(level + 1)} " + tr("ke", "to") + " Lv ${level + 1}", style = MaterialTheme.typography.bodySmall, color = KQ.TextDim)
+                                Text("  / ${Levels.xpForLevel(level + 1)} " + tr("ke", "to") + " Lv ${level + 1}", style = MaterialTheme.typography.bodySmall, color = KQ.TextDim, maxLines = 1)
                             }
                             Spacer(Modifier.height(8.dp))
                             XpBar(Levels.progressInLevel(p.xp))
