@@ -139,9 +139,13 @@ fun LessonScreen(
                 shape = RoundedCornerShape(16.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = color, contentColor = Color.Black),
             ) {
-                val q = lesson.challenges.count { !it.isPractice }
-                val pr = lesson.challenges.size - q
-                Text(tr("Mulai Tantangan · $q kuis + $pr praktik", "Start Challenge · $q quiz + $pr practice"), fontWeight = FontWeight.Bold)
+                val bank = lesson.challenges.size
+                val n = minOf(bank, com.kodequest.app.game.QuizDeck.SESSION_SIZE)
+                Text(
+                    if (bank > n) tr("Mulai Tantangan · $n soal acak dari $bank", "Start Challenge · $n random of $bank")
+                    else tr("Mulai Tantangan · $n soal", "Start Challenge · $n questions"),
+                    fontWeight = FontWeight.Bold,
+                )
             }
         }
     }

@@ -1,4 +1,9 @@
-## New in v0.6.0
+## New in v0.7.0
+
+- 📚 8 new lessons, 2 per track: C structs & file I/O, format string bugs, Python classes/OOP, async, Rust traits & generics, threads/Arc/Mutex, ELF & PE files, anti-debugging & unpacking
+- 🎲 Way less repetitive quizzes: every lesson now has a bank of 10–12 questions (about 200 new ones in total), each attempt draws 8 at random and shuffles the answer options
+
+## v0.6.0
 
 - ⛶ Fullscreen videos: tap the fullscreen button in the player, it flips to landscape (Back to exit)
 - Dropped the 3–4 hour full courses from the first lessons, so stage 1 only has short videos now

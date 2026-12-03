@@ -7,8 +7,15 @@ import com.kodequest.app.data.Track
 import com.kodequest.app.data.TrackId
 
 object Catalog {
-    private val tracksId: List<Track> by lazy { listOf(CTrack, PythonTrack, RustTrack, AsmTrack) }
-    private val tracksEn: List<Track> by lazy { listOf(CTrackEn, PythonTrackEn, RustTrackEn, AsmTrackEn) }
+    private val tracksId: List<Track> by lazy { listOf(CTrack, PythonTrack, RustTrack, AsmTrack).map { enrich(it, en = false) } }
+    private val tracksEn: List<Track> by lazy { listOf(CTrackEn, PythonTrackEn, RustTrackEn, AsmTrackEn).map { enrich(it, en = true) } }
+
+    /** Adds the extra question bank to every lesson and the advanced module to the end of the track. */
+    private fun enrich(t: Track, en: Boolean): Track = t.copy(
+        modules = (t.modules + NewLessons.module(t.id, en)).map { m ->
+            m.copy(lessons = m.lessons.map { l -> l.copy(challenges = l.challenges + Bank.extras(l.id, en)) })
+        },
+    )
 
     /** Tracks in the current app language. */
     val tracks: List<Track> get() = tracksFor(I18n.lang)

@@ -17,12 +17,12 @@ It's signed with a debug key, so Play Protect might side-eye it a bit. That's fi
 
 | Track | Lessons | Challenges | Videos |
 |---|---|---|---|
-| C | 7 (hello → types → control flow → functions → arrays/strings → pointers → heap) | 38 | 2 |
-| Python | 6 (basics → types → control flow → collections → functions/exceptions → Python for security) | 32 | 1 |
-| Rust | 5 (hello → types & control → ownership → borrowing → enum/Option/Result) | 25 | 2 |
-| Assembly & RE | 6 (binary/hex → registers → flags & jumps → stack/calling convention → RE toolkit → crackmes & YARA) | 31 | 4 |
+| C | 9 (hello → types → control flow → functions → arrays/strings → pointers → heap → structs & file I/O → format string bugs) | 93 | 2 |
+| Python | 8 (basics → types → control flow → collections → functions/exceptions → Python for security → classes/OOP → async) | 82 | 1 |
+| Rust | 7 (hello → types & control → ownership → borrowing → enum/Option/Result → traits & generics → threads/Arc/Mutex) | 70 | 2 |
+| Assembly & RE | 8 (binary/hex → registers → flags & jumps → stack/calling convention → RE toolkit → crackmes & YARA → ELF & PE → anti-debug & unpacking) | 81 | 4 |
 
-Challenge types: multiple choice, true/false, guess-the-output (you type it), fill in the code, and drag-the-lines-into-order (Parsons puzzles).
+Each attempt draws 8 random questions from the lesson's bank and shuffles the answer options, so retries aren't the same quiz every time. Challenge types: multiple choice, true/false, guess-the-output (you type it), fill in the code, and drag-the-lines-into-order (Parsons puzzles).
 
 Reading material is adapted from open-source stuff (properly credited, see licenses below), and short YouTube videos play right inside the app (with fullscreen).
 
@@ -133,7 +133,7 @@ The red team stuff is for learning. Only try it on your own machines, legit labs
 
 ## Stuff I want to add later
 
-- More lessons: C (advanced structs, file I/O, format string bugs), Python (OOP, async, scapy), Rust (traits, generics, concurrency, unsafe), RE (ELF/PE, anti-debug, unpacking)
+- Even more lessons: Python scapy deep-dive, Rust unsafe & FFI, Windows internals for RE
 - An online code runner (maybe Piston API) so you can run real code
 - Spaced repetition for questions you got wrong, streak reminder notifications
 - Dark/light mode toggle, leaderboard, cloud sync

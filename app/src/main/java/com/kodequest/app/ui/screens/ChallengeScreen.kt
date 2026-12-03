@@ -124,7 +124,8 @@ internal fun correctAnswerText(c: Challenge): String = when (c) {
 fun ChallengeScreen(controller: AppController, lessonId: String, onExit: () -> Unit, onNextLesson: (String) -> Unit) {
     val (track, lesson) = Catalog.lesson(lessonId) ?: return
     val color = trackColor(track.id)
-    val items = lesson.challenges
+    var attempt by remember { mutableIntStateOf(0) }
+    val items = remember(lessonId, attempt) { com.kodequest.app.game.QuizDeck.build(lesson.challenges) }
     val scope = rememberCoroutineScope()
 
     var index by remember { mutableIntStateOf(0) }
@@ -144,7 +145,7 @@ fun ChallengeScreen(controller: AppController, lessonId: String, onExit: () -> U
         ResultView(
             r, color,
             onRetry = {
-                index = 0; draft = Draft(); checked = false; correctCount = 0; combo = 0; rawXp = 0; result = null
+                index = 0; draft = Draft(); checked = false; correctCount = 0; combo = 0; rawXp = 0; result = null; attempt += 1
             },
             onExit = onExit,
             onNext = if (r.passed && nextLesson != null) ({ onNextLesson(nextLesson.id) }) else null,
@@ -309,7 +310,7 @@ internal fun ChallengeInput(c: Challenge, draft: Draft, enabled: Boolean, color:
         }
         is Challenge.Arrange -> {
             val shuffled = remember(c) {
-                var s = c.lines.shuffled(kotlin.random.Random(c.prompt.hashCode()))
+                var s = c.lines.shuffled()
                 if (s == c.lines) s = c.lines.reversed()
                 s
             }
